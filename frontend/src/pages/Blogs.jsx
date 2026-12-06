@@ -158,7 +158,10 @@ export default function Blogs() {
     () => fallbackPosts.filter((p) => !p.published_date_raw || p.published_date_raw <= todayStr),
     [todayStr],
   )
-  const displayPosts = posts.length > 0 ? posts : (loadState !== 'loading' ? validFallbackPosts : [])
+  const displayPosts = useMemo(
+    () => (posts.length > 0 ? posts : loadState !== 'loading' ? validFallbackPosts : []),
+    [posts, loadState, validFallbackPosts],
+  )
 
   const categories = useMemo(() => {
     const cats = new Set()

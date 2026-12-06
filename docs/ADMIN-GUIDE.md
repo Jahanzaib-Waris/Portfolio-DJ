@@ -104,4 +104,4 @@ A visitor's browser has a random ID. It is tied to a person only when they send 
 
 ## 8. Not built yet
 
-Outcome reports (source → reply → call → won) and lost-reason tracking; do-not-contact flag and suppression list; weighted pipeline forecast and drag-and-drop Kanban; smarter Apollo title ranking and credit caching; routing Groq/OpenAI keys through the server; an automatic sitemap generator; email alerts (needs a paid or domain-based setup).
+Outcome reports (source → reply → call → won) and lost-reason tracking; do-not-contact flag and suppression list; weighted pipeline forecast and drag-and-drop Kanban; smarter Apollo title ranking and credit caching; routing Groq/OpenAI keys through the server; email alerts (needs a paid or domain-based setup).
