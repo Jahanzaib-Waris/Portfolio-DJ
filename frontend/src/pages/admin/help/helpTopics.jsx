@@ -530,8 +530,8 @@ export const helpTopics = [
         heading: 'Sitemap and feed',
         body: (
           <P>
-            Search engines read <B>sitemap.xml</B> and the RSS <B>feed.xml</B>. Both are files kept by hand, so a new post is not added automatically. Add
-            new posts to them when you publish (or ask for an automatic generator to be built).
+            Search engines read <B>sitemap.xml</B> and the RSS <B>feed.xml</B>. Both are rebuilt from your published posts every time the site is built and deployed, so a new post
+            shows up in them after the next deploy, not the moment you publish.
           </P>
         ),
       },
@@ -577,7 +577,7 @@ export const helpTopics = [
           <Ul>
             <li>Read the leads, choose which to contact, and send every message yourself.</li>
             <li>Check Search Links (Upwork, Contra, Wellfound, Reddit, the FlutterFlow forum).</li>
-            <li>Add new posts to the sitemap and feed.</li>
+            <li>Deploy after publishing so the sitemap and feed pick up new posts.</li>
             <li>Apply to the FlutterFlow Expert program (a free source of inbound leads).</li>
           </Ul>
         ),

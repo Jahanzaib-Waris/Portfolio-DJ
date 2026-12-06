@@ -73,6 +73,6 @@ Claude's own memory does not travel between machines; this file and `docs/` are 
 - **Feature Lab demos:** dummy data only, no third-party requests or trackers, usable by touch, mouse and keyboard, works at 320px; update `Privacy.jsx` if a demo uses a new browser capability. See `docs/PROTOTYPES.md`.
 - **Dates:** use `localDateStr()` (`utils/dates.js`) for "today" in follow-up logic, not `toISOString()` (UTC).
 - **Schema changes:** edit `supabase/schema.sql` in the same commit as any SQL applied to the database.
-- **Static SEO files** (`public/sitemap.xml`, `feed.xml`) are hand-maintained; update them when posts are added.
+- **Sitemap and RSS feed** are generated from the published posts by `frontend/scripts/generate-seo.mjs` on every `npm run build` (`prebuild`). Do not edit them by hand. A new post appears after the next build and deploy; commit the regenerated files.
 - **Hosting cache:** `firebase.json` serves HTML and other non-hashed files with `no-cache` and hashed JS/CSS/fonts as one-year `immutable` (applied 2026-12-06), so a deploy reaches returning visitors on their next load. Rule order matters: the `no-cache` rule must stay before the asset rule. Still verify a deploy with `curl -sI "https://jerry-dev-studio.web.app/?cb=$RANDOM"`.
 - **Testing in a browser:** use a temporary `.claude/launch.json` and delete it before committing; pure-logic and Deno checks are described in `docs/ARCHITECTURE.md` §9.

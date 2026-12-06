@@ -77,7 +77,7 @@ A visitor's browser has a random ID. It is tied to a person only when they send 
 - **Projects / Skills / Profile:** edit and reorder; *Featured* projects appear on the home page.
 - **Feature Lab (public `/prototypes`):** five interactive demos visitors can try; each ends in the quote form pre-filled with the feature they tried, so a quote that mentions a prototype tells you what they want. They are part of the site's code (not edited here); see `docs/PROTOTYPES.md`. Page views of `/prototypes/*` show in Analytics.
 - **Theme and Branding:** change colours, fonts and logo; the public site updates without a redeploy.
-- `sitemap.xml` and `feed.xml` are **not automatic**: add new posts to them by hand (or ask for the generator).
+- `sitemap.xml` and `feed.xml` are rebuilt from your published posts every time the site is built and deployed. A new post reaches them with the next deploy (not instantly).
 
 ---
 

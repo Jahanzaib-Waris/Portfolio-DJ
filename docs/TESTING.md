@@ -232,7 +232,7 @@ After `firebase deploy --only hosting` (see `DEPLOYMENT.md`):
 - **Integration keys live in `localStorage`**, so they are per-browser and must be re-entered on
   each device.
 - **Any authenticated user is admin.** Keep public sign-ups disabled.
-- **`sitemap.xml` and `feed.xml` are static**; new posts must be added by hand.
+- **`sitemap.xml` and `feed.xml` are generated at build time** (`npm run build`); a post published after the last deploy is missing until the next one. Check that every published post appears in both and that nothing future-dated or unpublished does.
 - **Link-preview bots** (Slack, X, Facebook) see only the static `index.html` tags, not per-post
   titles or images.
 - **Supabase free-tier auto-pause** can make the site fail with DNS/`ENOTFOUND` errors after a

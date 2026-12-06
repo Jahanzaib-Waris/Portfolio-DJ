@@ -5,8 +5,53 @@
   <link>https://jerry-dev-studio.web.app/blogs</link>
   <description>Practical FlutterFlow fixes, custom Dart code snippets, and architectural guides from Jerry Dev Studio.</description>
   <language>en-us</language>
-  <lastBuildDate>Sun, 01 Nov 2026 09:00:00 GMT</lastBuildDate>
+  <lastBuildDate>Tue, 10 Nov 2026 09:00:00 GMT</lastBuildDate>
   <atom:link href="https://jerry-dev-studio.web.app/feed.xml" rel="self" type="application/rss+xml" />
+
+  <item>
+    <title>Eliminating Frame Drops &amp; Stutter in Heavy FlutterFlow ListViews (60 FPS Guide)</title>
+    <link>https://jerry-dev-studio.web.app/blogs/flutterflow-listview-performance-optimization</link>
+    <guid>https://jerry-dev-studio.web.app/blogs/flutterflow-listview-performance-optimization</guid>
+    <pubDate>Tue, 10 Nov 2026 09:00:00 GMT</pubDate>
+    <description>Fix jank, laggy scrolling, and memory leaks in media-heavy FlutterFlow lists by optimizing widget rebuilds, image caching, and RepaintBoundary isolation.</description>
+    <category>Performance</category>
+  </item>
+
+  <item>
+    <title>Triggering Push Notifications with Supabase Database Webhooks and Firebase Cloud Messaging (FCM)</title>
+    <link>https://jerry-dev-studio.web.app/blogs/flutterflow-push-notifications-supabase-webhooks-fcm</link>
+    <guid>https://jerry-dev-studio.web.app/blogs/flutterflow-push-notifications-supabase-webhooks-fcm</guid>
+    <pubDate>Sun, 08 Nov 2026 09:00:00 GMT</pubDate>
+    <description>Eliminate client polling and trigger instant, targeted push notifications via PostgreSQL database webhooks and Firebase Cloud Messaging HTTP v1 API.</description>
+    <category>Integrations</category>
+  </item>
+
+  <item>
+    <title>Fixing Broken Deep Links &amp; Universal Links in FlutterFlow for iOS &amp; Android</title>
+    <link>https://jerry-dev-studio.web.app/blogs/flutterflow-deep-links-universal-links-fix</link>
+    <guid>https://jerry-dev-studio.web.app/blogs/flutterflow-deep-links-universal-links-fix</guid>
+    <pubDate>Fri, 06 Nov 2026 09:00:00 GMT</pubDate>
+    <description>Complete troubleshooting checklist for Apple Associated Domains, Android assetlinks.json verification, route parameter parsing, and magic link authentication.</description>
+    <category>FlutterFlow Fixes</category>
+  </item>
+
+  <item>
+    <title>Architecting Offline-First FlutterFlow Apps with Supabase &amp; SQLite Local Caching</title>
+    <link>https://jerry-dev-studio.web.app/blogs/flutterflow-offline-first-supabase-cache</link>
+    <guid>https://jerry-dev-studio.web.app/blogs/flutterflow-offline-first-supabase-cache</guid>
+    <pubDate>Wed, 04 Nov 2026 09:00:00 GMT</pubDate>
+    <description>Build resilient mobile apps that work flawlessly in airplane mode, featuring optimistic UI updates, local SQLite persistence, and two-way sync reconciliation.</description>
+    <category>Architecture</category>
+  </item>
+
+  <item>
+    <title>Fixing RevenueCat Paywall Entitlements &amp; Server-Side Webhook Sync in FlutterFlow</title>
+    <link>https://jerry-dev-studio.web.app/blogs/flutterflow-revenuecat-subscriptions-webhooks</link>
+    <guid>https://jerry-dev-studio.web.app/blogs/flutterflow-revenuecat-subscriptions-webhooks</guid>
+    <pubDate>Mon, 02 Nov 2026 09:00:00 GMT</pubDate>
+    <description>Resolve missing customer entitlements, sandbox vs production receipt validation discrepancies, and real-time Supabase user tier synchronization.</description>
+    <category>Monetization</category>
+  </item>
 
   <item>
     <title>Streaming Real-Time AI Responses in FlutterFlow with Server-Sent Events (SSE) &amp; Supabase Edge Functions</title>
@@ -21,7 +66,7 @@
     <title>Fix: Google Maps blank screen on iOS release builds in FlutterFlow</title>
     <link>https://jerry-dev-studio.web.app/blogs/fix-flutterflow-google-maps-ios</link>
     <guid>https://jerry-dev-studio.web.app/blogs/fix-flutterflow-google-maps-ios</guid>
-    <pubDate>Fri, 18 Sep 2026 12:00:00 GMT</pubDate>
+    <pubDate>Wed, 21 Oct 2026 09:00:00 GMT</pubDate>
     <description>Step-by-step resolution for the missing API key plist declaration that causes silent map failure on TestFlight and App Store releases.</description>
     <category>FlutterFlow Fixes</category>
   </item>
@@ -30,7 +75,7 @@
     <title>How to create custom Dart actions that return complex data in FlutterFlow</title>
     <link>https://jerry-dev-studio.web.app/blogs/custom-dart-action-with-return-value</link>
     <guid>https://jerry-dev-studio.web.app/blogs/custom-dart-action-with-return-value</guid>
-    <pubDate>Sat, 12 Sep 2026 12:00:00 GMT</pubDate>
+    <pubDate>Fri, 16 Oct 2026 09:00:00 GMT</pubDate>
     <description>Write type-safe Dart functions returning custom data types, JSON maps, and lists to use directly within your FlutterFlow UI builder.</description>
     <category>Custom Code</category>
   </item>
@@ -39,7 +84,7 @@
     <title>Connecting Supabase Row Level Security with FlutterFlow authenticated users</title>
     <link>https://jerry-dev-studio.web.app/blogs/supabase-auth-rls-flutterflow</link>
     <guid>https://jerry-dev-studio.web.app/blogs/supabase-auth-rls-flutterflow</guid>
-    <pubDate>Sat, 29 Aug 2026 12:00:00 GMT</pubDate>
+    <pubDate>Sun, 11 Oct 2026 09:00:00 GMT</pubDate>
     <description>How to pass JWT tokens correctly from FlutterFlow to Supabase so that your PostgreSQL RLS policies enforce real user tenancy.</description>
     <category>Integrations</category>
   </item>
@@ -48,8 +93,17 @@
     <title>Resolving RenderFlex overflow errors in complex nested lists</title>
     <link>https://jerry-dev-studio.web.app/blogs/nested-scrollview-renderflex-overflow</link>
     <guid>https://jerry-dev-studio.web.app/blogs/nested-scrollview-renderflex-overflow</guid>
-    <pubDate>Fri, 14 Aug 2026 12:00:00 GMT</pubDate>
+    <pubDate>Thu, 01 Oct 2026 09:00:00 GMT</pubDate>
     <description>Diagnosing unbounded height exceptions in ListView widgets inside Column components and the clean fix without breaking scrolling.</description>
+    <category>FlutterFlow Fixes</category>
+  </item>
+
+  <item>
+    <title>Overcoming App Store Review Rejections for Admin-Moderated Apps</title>
+    <link>https://jerry-dev-studio.web.app/blogs/app-store-connect-review-admin-panel-moderation</link>
+    <guid>https://jerry-dev-studio.web.app/blogs/app-store-connect-review-admin-panel-moderation</guid>
+    <pubDate>Sun, 27 Sep 2026 09:00:00 GMT</pubDate>
+    <description>How we solved Apple App Store Guideline 2.1 rejection for apps with admin post-moderation queues by providing reviewer staging credentials and review notes.</description>
     <category>FlutterFlow Fixes</category>
   </item>
 </channel>

@@ -199,7 +199,7 @@ Client Radar, scoring, pitches, follow-up cadence, quote-to-lead flow, Apollo, t
 
 `PublicLayout` fetches profile and branding once, drives dynamic branding (nav name/avatar, favicon), fires `trackPageView` on each route change, and hosts the global quote modal. Admin routes don't use this layout, so admin traffic is never counted.
 
-**SEO.** `useDocumentMeta` sets per-page title, description, canonical URL (`https://jerry-dev-studio.web.app/...`), OpenGraph/Twitter tags and JSON-LD (`WebSite`, `Organization`, `Blog`, `BlogPosting`, `BreadcrumbList`). Static assets: `sitemap.xml`, `feed.xml` (RSS 2.0), `robots.txt`, `manifest.json`, favicon suite. Because this is a client-rendered SPA, link-preview bots that don't run JS only see the static `index.html` tags, not per-post titles/images; Google's crawler does execute JS. `sitemap.xml` and `feed.xml` are static files and must be updated by hand when posts are added.
+**SEO.** `useDocumentMeta` sets per-page title, description, canonical URL (`https://jerry-dev-studio.web.app/...`), OpenGraph/Twitter tags and JSON-LD (`WebSite`, `Organization`, `Blog`, `BlogPosting`, `BreadcrumbList`). Static assets: `sitemap.xml`, `feed.xml` (RSS 2.0), `robots.txt`, `manifest.json`, favicon suite. Because this is a client-rendered SPA, link-preview bots that don't run JS only see the static `index.html` tags, not per-post titles/images; Google's crawler does execute JS. `sitemap.xml` and `feed.xml` are generated at build time by `frontend/scripts/generate-seo.mjs` (`prebuild`) from the published posts and the prototype registry, so a new post appears after the next build and deploy.
 
 ---
 
