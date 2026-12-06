@@ -26,10 +26,10 @@ Portfolio-DJ/
 │   ├── fixes/               one-time data repair scripts
 │   ├── config.toml          edge function config (verify_jwt = true for both)
 │   └── functions/
-│       ├── ai-proxy/        LLM calls (Ollama Cloud, Groq, OpenAI) — keeps provider CORS/keys off the browser path
+│       ├── ai-proxy/        Ollama Cloud calls (Groq, OpenAI and Ollama Local are called directly from the browser)
 │       ├── apollo-proxy/    Apollo.io contact enrichment
 │       ├── quote-notify/    Quote alerts, optional auto-reply, auto-created CRM lead (called by a DB trigger)
-│       ├── radar-ingest/    Daily server-side radar fetch → radar_items, plus digest email (pg_cron or admin button)
+│       ├── radar-ingest/    Daily server-side radar fetch → radar_items, plus digest (pg_cron or admin button)
 │       └── _shared/radar/   text.js, scoring.js, sources.js: parsing, scoring and fetching shared by the browser and the functions
 │
 ├── frontend/                React 19 + Vite SPA
@@ -171,6 +171,8 @@ CRM stage values: `lead`, `contacted`, `proposal`, `negotiation`, `closed_won`, 
 
 `AdminLayout` provides the grouped sidebar, live badges (unread quotes, CRM follow-ups due), the identity dropdown, and a mobile slide-over drawer. Feedback uses the shared toast system (`useToast()`); `AdminPageHeader` supplies breadcrumbs and the sticky save/cancel bar with a dirty-state badge.
 
+**Admin UI conventions** (calm, data-first): flat panels with no hover lift (scoped under `.admin-shell` in `index.css`), no decorative emoji or `// eyebrow` labels, text no smaller than 12px (`text-xs`), `text-slate-400` (not 500) for secondary text, tables for lists (`tableWrapClass`, `thClass`, `tdClass` in `formStyles.js`) with secondary actions in `RowActionsMenu.jsx`, toasts instead of `alert()`. **Help & Guide:** when a feature's behaviour or a button label changes, update the matching topic in `helpTopics.jsx` and `docs/ADMIN-GUIDE.md`; button names are written exactly as they appear in the UI.
+
 ### FlowBase Visual Block Builder V2
 
 Blog posts are composed from auto-layout containers (row/column) and atomic elements (heading, text, image, table, list, video, code card, callout, pull quote, button). Storage is **lossless dual-format** in `blog_posts.content`: clean semantic HTML (so readers, crawlers and RSS need no JS) followed by the exact block tree, URI-encoded in a trailing comment:
@@ -179,22 +181,9 @@ Reopening a post runs `parseHTMLToBlocks()` (in `utils/blogBlocks.js`) to rebuil
 
 ### CRM and lead tooling
 
-- **Client Radar** (`radarClient.js`) pulls Hacker News (the latest "Who is hiring?" thread, found via the `whoishiring` author tag; top-level posts only; several stack queries merged), RemoteOK, and Jobicy, and lists freelance-marketplace scanners. The monthly "Freelancer? Seeking freelancer?" thread was last posted in October 2025; the fetcher uses it only if a post from the last 45 days exists. Obfuscated emails (`name [at] domain [dot] com`) are recognised.
-- **Opportunity Score** (`radarScoring.js`) is a deterministic 0–100 rule set, not an LLM call: freshness decay (30), reachability (15), tech-stack match (25), and **engagement fit** (30). `classifyEngagement` labels each post `fit` (contract / freelance / part-time / project / retainer wording), `unclear`, or `not_fit` (exclusive full-time, W-2, contract-to-hire, benefits, fixed 40-hour weeks), because the studio serves several clients and does not take exclusive employment. The radar hides `not_fit` posts by default (toggle), and shows a fit badge on every card.
-- **Two modes.** With `radar_items` present and filled, Client Radar shows *stored* posts that the `radar-ingest` function fetched server-side (daily via `pg_cron`, or on demand with the Refresh Feeds button): the shared parsing/scoring code runs in Deno, new posts are upserted by `source_url` (existing rows keep their status), never-actioned posts unseen for 45 days are pruned, and a digest of new contract-fit posts scoring at least `DIGEST_MIN_SCORE` is emailed once each. Scores shown in the UI are recomputed in the browser, because freshness decays with time. Without the table, the radar fetches live in the browser as before.
-- **Dismissed and imported posts** are stored in `radar_items.status` (shared across devices) in stored mode, and in `localStorage` (`radar_dismissed_v1`) in live mode. Imported posts are also recognised by `crm_leads.source_url` (or, for older leads, the `Post URL:` line in the lead's notes).
-- **Pitch drafts** (`utils/pitch.js`) are built in the browser from the lead: they open with the specific post (Hacker News post, job listing, inbound quote, or an App Store rating/update fact), state the engagement model (scoped projects, fixed hours or a light retainer alongside other clients), and make no invented claims (no metrics, timelines or client counts). Radar cards with an email open a ready-to-send `mailto:` draft; the lead drawer offers 3 angles × 3 tones.
-- **Follow-up cadence** (`pages/admin/crm/crmCadence.js`): logging an outreach activity (email, LinkedIn, call) sets the next follow-up automatically (+3, +7, then +14 days; no automatic follow-up after the third) and moves a new lead to Contacted. Logging **Reply Received** stops the sequence, marks the lead hot, and schedules a response for the next day. Quick stage moves on the Kanban are written to the lead's timeline.
-- **App Rescue Scanner** (prototype, `api/appStoreClient.js` + `RescueScanner.jsx`): searches Apple's public iTunes Search API from the browser and ranks apps by rescue signals (low or falling rating, months since last update, size of user base, a publisher website to enrich). Results are a lead list to check by hand; "Add to CRM" imports the app with its rating and update date in the notes.
-- **Reddit and the FlutterFlow forum** are not ingested: Reddit's Data API requires prior approval (and a paid agreement for commercial use), and the forum has no feed. They are one-click search links under *Search Links*.
-- **Apollo enrichment** (`apolloClient.js` → `apollo-proxy`): "Find Decision-Maker & Verified Email" from `LeadDetailDrawer` and `ClientRadar`.
-- **AI Cold Pitch Engine** (`aiClient.js`): providers are Ollama Cloud, Ollama Local (direct to the daemon or a tunnel — this path is browser → daemon, not through the Edge Function), Groq (Llama 3.3 70B), OpenAI/custom, or the zero-API algorithmic templates (default). Output is 3 angles (Rescue & Refactor, Rapid MVP Delivery, Architecture Advisory) × 3 tones (Senior Engineer, Pragmatic Partner, Direct & Punchy).
+Client Radar, scoring, pitches, follow-up cadence, quote-to-lead flow, Apollo, the AI pitch engine and visitor linking are documented in **`docs/CRM-AND-RADAR.md`**.
 
 ---
-
-### Visitor linking (optional)
-
-`page_views.session_key` is a random per-browser ID (`utils/visitor.js`, `localStorage` key `__pv_session`). It is linked to a person only when they submit the quote form (the ID is saved in `quote_requests.visitor_id`; `quote-notify` and "Convert to deal" copy it into `visitor_links`) or open a tracked link from a pitch (`/projects?ref=<16-hex token>`, where the token is `crm_leads.track_token`; the browser calls the `link_visitor` RPC once and the `ref` parameter is removed from the address bar). Admin screens show the history through `VisitHistory`, which reads `page_views` for the linked IDs. Tracking is off for visitors who opt out on `/privacy` or send Do Not Track. There is no fingerprinting or IP lookup. Retention: unlinked views 90 days, linked 365 days (weekly `pg_cron` job). **The `/privacy` notice describes this behaviour; keep it accurate when tracking changes.**
 
 ## 7. Public site
 
@@ -253,6 +242,11 @@ npm run lint
 There is no local backend to start. The dev server talks to whichever Supabase project `.env` points at, so **local development writes to the same database as production unless you point `.env` at a separate project**. Only the anon key belongs in the frontend; never put the service-role key there.
 
 Database setup on a fresh Supabase project: run `supabase/schema.sql` in the SQL Editor (idempotent), then optionally `supabase/seed_scheduled_blogs.sql`, then create the admin user under Authentication → Users and disable public sign-ups.
+
+**Checking changes.**
+- *Browser:* public pages need no login. Create a temporary `.claude/launch.json` (`npm --prefix frontend run dev -- --port 5173 --strictPort`), start it with the preview tool, and **delete it before committing** (it is untracked, so `git add -A` would include it). Admin screens need a signed-in session: verify their data queries by SQL/API and ask the user to look at the UI.
+- *Pure logic* kept in plain `.js` modules (scoring, cadence, pitch, swipe/map/survey/assistant logic, visitor utils) can be checked with short `node --input-type=module -e` scripts, stubbing browser globals. Edge Functions type-check with `deno check --config deno.json index.ts`.
+- *Known visual quirk:* the Home hero stats row overflows horizontally by ~27px at ~1000px window width (pre-existing).
 
 ---
 
