@@ -52,16 +52,16 @@ SQL lives in `supabase/` (`schema.sql` is the source of truth; `radar.sql`, `quo
 Claude's own memory does not travel between machines; this file and `docs/` are the source of truth. On a new machine nothing below is set up yet:
 
 1. `cd frontend && npm install`, then `cp .env.example .env` and fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (public anon key: Supabase dashboard, Project Settings, API). `.env` is git-ignored.
+1b. Personal config: `git clone <your claude-config repo> ~/Desktop/Projects/claude-config && ~/Desktop/Projects/claude-config/install.sh` (links the personal `CLAUDE.md` and skills into `~/.claude`).
 2. Supabase CLI: `supabase login`, then `supabase link --project-ref fbeegpzrbocqgyxeqqtc` from the repo root. Until then `--linked` commands fail. Firebase: `firebase login` (project set in `.firebaserc`). The main dev machine is already logged in to both.
 3. **Secrets are not in the repo and cannot be read back.** Function secrets (`NOTIFY_WEBHOOK_URL` Discord webhook, `RADAR_CRON_SECRET`, `QUOTE_WEBHOOK_SECRET`, `SITE_URL`) live only in Supabase. Groq/OpenAI/Ollama keys are stored per browser in `localStorage` (Settings, API Integrations) and must be re-entered on each browser. Never commit any of them.
 4. Admin sign-in is a Supabase Auth user. There is no forgot-password flow (only Settings, Account while signed in); reset a lost password in the Supabase dashboard, Authentication, Users.
 5. What is applied and deployed in production (cron jobs, secrets set, tables dropped) is in `docs/DEPLOYMENT.md`, "Current production state". Check it before assuming anything is missing.
 
-## Working agreements (the user's standing preferences)
+## Working agreements
 
-- **Production changes need explicit approval** (SQL, deploys, secrets, deletes); take a backup before anything destructive. The permission system once blocked a CLI SQL write to production until the user explicitly asked for it. If that happens, do not look for a way around it: finish the other work, then give the user the exact commands or ask them to allow it.
-- **No-cost default.** Prefer free tools and tiers (Discord webhook, free APIs); ask before anything that costs money, including email providers and paid APIs. No email provider is configured, so email alerts and the visitor auto-reply are off.
-- **Tasks are tracked outside the repo** (the user's own board). Never create `TODO.md`, `PROGRESS.md` or similar; report loose ends in conversation.
+- **Personal rules come from `~/.claude/CLAUDE.md`** (repo `claude-config`, installed with its `install.sh`; see "New machine"). In short: production changes need explicit approval and a backup first (and if the permission system blocks one, do not route around it); default to free tools and ask before anything that costs money; never create task files in the repo; never write secrets into any file or synced config. Follow these even on a machine where that file is not installed yet.
+- **No email provider is configured** (no-cost decision), so email alerts and the visitor auto-reply are off.
 - **Engagement fit.** The studio is an independent contractor serving several clients. Scoped contract, freelance, part-time, project and retainer work is the target; exclusive full-time, W-2 and contract-to-hire roles are `not_fit`. Keep this in mind when changing radar scoring, sources or pitch text. Pitches must never invent metrics, timelines or results.
 
 ## Rules that apply to most changes
