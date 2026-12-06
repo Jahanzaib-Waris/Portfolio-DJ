@@ -74,5 +74,5 @@ Claude's own memory does not travel between machines; this file and `docs/` are 
 - **Dates:** use `localDateStr()` (`utils/dates.js`) for "today" in follow-up logic, not `toISOString()` (UTC).
 - **Schema changes:** edit `supabase/schema.sql` in the same commit as any SQL applied to the database.
 - **Static SEO files** (`public/sitemap.xml`, `feed.xml`) are hand-maintained; update them when posts are added.
-- **Hosting cache:** Firebase serves HTML with `max-age=3600`, so a deploy can look stale for up to an hour. Verify deploys with a cache-busted request (`curl "https://jerry-dev-studio.web.app/?cb=$RANDOM"`), not the plain URL. A `no-cache` header for HTML in `firebase.json` is proposed but not applied.
+- **Hosting cache:** `firebase.json` serves HTML and other non-hashed files with `no-cache` and hashed JS/CSS/fonts as one-year `immutable` (applied 2026-12-06), so a deploy reaches returning visitors on their next load. Rule order matters: the `no-cache` rule must stay before the asset rule. Still verify a deploy with `curl -sI "https://jerry-dev-studio.web.app/?cb=$RANDOM"`.
 - **Testing in a browser:** use a temporary `.claude/launch.json` and delete it before committing; pure-logic and Deno checks are described in `docs/ARCHITECTURE.md` §9.

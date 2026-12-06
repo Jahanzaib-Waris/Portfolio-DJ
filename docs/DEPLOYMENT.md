@@ -132,7 +132,7 @@ Lets you see what a known contact did on the site: pages they read before sendin
 
 ## Notes
 
-- **Hosting cache.** HTML is served with `cache-control: max-age=3600` (Firebase default), so a fresh deploy can take up to an hour to reach returning visitors, and a cached old page may reference replaced scripts. To fix, add a `no-cache` header for `**/*.html` in `firebase.json`; hashed assets keep their one-year `immutable` header. Always verify a deploy with a cache-busted request.
+- **Hosting cache.** `firebase.json` sends `Cache-Control: no-cache` for everything (HTML, sitemap, images; browsers revalidate cheaply) and then overrides it with `public, max-age=31536000, immutable` for hashed `js|css|woff2|woff|ttf` files. Later header rules win, so keep the asset rule last. Applied 2026-12-06; before that HTML used the Firebase default `max-age=3600` and a deploy could look stale for an hour. Verify a deploy with a cache-busted request.
 
 - **Schema changes** are applied by running SQL in the Supabase SQL Editor; update `supabase/schema.sql` in the same commit so it stays the source of truth. `schema.sql` is for fresh setups: `INSERT ... ON CONFLICT DO NOTHING` seed rows never overwrite an existing row, so changed defaults (e.g. the theme fonts) do not alter a live database — change those through the admin UI.
 - **Free-tier pausing.** Supabase pauses idle free projects after about a week. A paused project can stop resolving in DNS, which looks like the project was deleted (`ENOTFOUND`). Check the dashboard for "Paused" and restore it before debugging anything else.
