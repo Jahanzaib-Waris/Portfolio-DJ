@@ -246,7 +246,6 @@ Database setup on a fresh Supabase project: run `supabase/schema.sql` in the SQL
 **Checking changes.**
 - *Browser:* public pages need no login. Create a temporary `.claude/launch.json` (`npm --prefix frontend run dev -- --port 5173 --strictPort`), start it with the preview tool, and **delete it before committing** (it is untracked, so `git add -A` would include it). Admin screens need a signed-in session: verify their data queries by SQL/API and ask the user to look at the UI.
 - *Pure logic* kept in plain `.js` modules (scoring, cadence, pitch, swipe/map/survey/assistant logic, visitor utils) can be checked with short `node --input-type=module -e` scripts, stubbing browser globals. Edge Functions type-check with `deno check --config deno.json index.ts`.
-- *Known visual quirk:* the Home hero stats row overflows horizontally by ~27px at ~1000px window width (pre-existing).
 
 ---
 

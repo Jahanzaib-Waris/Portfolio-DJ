@@ -466,7 +466,8 @@
 
   @media (min-width: 1024px) {
     .fb-about__grid {
-      grid-template-columns: 54% 46%;
+      /* fr, not %: percentages plus the gap add up to more than 100% and overflow */
+      grid-template-columns: minmax(0, 54fr) minmax(0, 46fr);
     }
   }
 
