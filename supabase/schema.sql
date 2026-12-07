@@ -122,6 +122,16 @@ CREATE INDEX IF NOT EXISTS idx_page_views_path ON public.page_views (path);
 -- ROW LEVEL SECURITY (RLS) POLICIES
 -- ==============================================================================
 
+-- Admin = a user whose app_metadata.role is 'admin'. app_metadata can only be set server-side.
+CREATE OR REPLACE FUNCTION public.is_admin()
+RETURNS BOOLEAN
+LANGUAGE sql STABLE
+SET search_path = ''
+AS $$ SELECT COALESCE(auth.jwt() -> 'app_metadata' ->> 'role' = 'admin', false) $$;
+
+-- Production also has an event trigger `ensure_rls` (function rls_auto_enable) that turns RLS on
+-- for new public tables. It comes from the Supabase project settings and is not created here.
+
 -- Enable RLS on all tables
 ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.skills ENABLE ROW LEVEL SECURITY;
@@ -137,22 +147,39 @@ DROP POLICY IF EXISTS "Public profiles read" ON public.profiles;
 CREATE POLICY "Public profiles read" ON public.profiles FOR SELECT USING (true);
 
 DROP POLICY IF EXISTS "Admin profiles all" ON public.profiles;
-CREATE POLICY "Admin profiles all" ON public.profiles FOR ALL TO authenticated USING (true) WITH CHECK (true);
+DROP POLICY IF EXISTS "Admin profiles insert" ON public.profiles;
+CREATE POLICY "Admin profiles insert" ON public.profiles FOR INSERT TO authenticated WITH CHECK ((SELECT public.is_admin()));
+DROP POLICY IF EXISTS "Admin profiles update" ON public.profiles;
+CREATE POLICY "Admin profiles update" ON public.profiles FOR UPDATE TO authenticated USING ((SELECT public.is_admin())) WITH CHECK ((SELECT public.is_admin()));
+DROP POLICY IF EXISTS "Admin profiles delete" ON public.profiles;
+CREATE POLICY "Admin profiles delete" ON public.profiles FOR DELETE TO authenticated USING ((SELECT public.is_admin()));
 
 -- 2. SKILLS
 DROP POLICY IF EXISTS "Public skills read" ON public.skills;
 CREATE POLICY "Public skills read" ON public.skills FOR SELECT USING (true);
 
 DROP POLICY IF EXISTS "Admin skills all" ON public.skills;
-CREATE POLICY "Admin skills all" ON public.skills FOR ALL TO authenticated USING (true) WITH CHECK (true);
+DROP POLICY IF EXISTS "Admin skills insert" ON public.skills;
+CREATE POLICY "Admin skills insert" ON public.skills FOR INSERT TO authenticated WITH CHECK ((SELECT public.is_admin()));
+DROP POLICY IF EXISTS "Admin skills update" ON public.skills;
+CREATE POLICY "Admin skills update" ON public.skills FOR UPDATE TO authenticated USING ((SELECT public.is_admin())) WITH CHECK ((SELECT public.is_admin()));
+DROP POLICY IF EXISTS "Admin skills delete" ON public.skills;
+CREATE POLICY "Admin skills delete" ON public.skills FOR DELETE TO authenticated USING ((SELECT public.is_admin()));
 
 -- 3. BLOG POSTS
 DROP POLICY IF EXISTS "Public blog posts read published" ON public.blog_posts;
 CREATE POLICY "Public blog posts read published" ON public.blog_posts
-    FOR SELECT USING ((is_published = true AND published_date <= CURRENT_DATE) OR (auth.role() = 'authenticated'));
+    FOR SELECT USING (is_published = true AND published_date <= CURRENT_DATE);
 
 DROP POLICY IF EXISTS "Admin blog posts all" ON public.blog_posts;
-CREATE POLICY "Admin blog posts all" ON public.blog_posts FOR ALL TO authenticated USING (true) WITH CHECK (true);
+DROP POLICY IF EXISTS "Admin blog_posts select" ON public.blog_posts;
+CREATE POLICY "Admin blog_posts select" ON public.blog_posts FOR SELECT TO authenticated USING ((SELECT public.is_admin()));
+DROP POLICY IF EXISTS "Admin blog_posts insert" ON public.blog_posts;
+CREATE POLICY "Admin blog_posts insert" ON public.blog_posts FOR INSERT TO authenticated WITH CHECK ((SELECT public.is_admin()));
+DROP POLICY IF EXISTS "Admin blog_posts update" ON public.blog_posts;
+CREATE POLICY "Admin blog_posts update" ON public.blog_posts FOR UPDATE TO authenticated USING ((SELECT public.is_admin())) WITH CHECK ((SELECT public.is_admin()));
+DROP POLICY IF EXISTS "Admin blog_posts delete" ON public.blog_posts;
+CREATE POLICY "Admin blog_posts delete" ON public.blog_posts FOR DELETE TO authenticated USING ((SELECT public.is_admin()));
 
 -- 4. PROJECTS
 DROP POLICY IF EXISTS "Public projects read" ON public.projects;
@@ -160,7 +187,12 @@ CREATE POLICY "Public projects read" ON public.projects FOR SELECT USING (true);
 
 -- 4. PROJECTS
 DROP POLICY IF EXISTS "Admin projects all" ON public.projects;
-CREATE POLICY "Admin projects all" ON public.projects FOR ALL TO authenticated USING (true) WITH CHECK (true);
+DROP POLICY IF EXISTS "Admin projects insert" ON public.projects;
+CREATE POLICY "Admin projects insert" ON public.projects FOR INSERT TO authenticated WITH CHECK ((SELECT public.is_admin()));
+DROP POLICY IF EXISTS "Admin projects update" ON public.projects;
+CREATE POLICY "Admin projects update" ON public.projects FOR UPDATE TO authenticated USING ((SELECT public.is_admin())) WITH CHECK ((SELECT public.is_admin()));
+DROP POLICY IF EXISTS "Admin projects delete" ON public.projects;
+CREATE POLICY "Admin projects delete" ON public.projects FOR DELETE TO authenticated USING ((SELECT public.is_admin()));
 
 -- 5. QUOTE REQUESTS
 DROP POLICY IF EXISTS "Public quote submit" ON public.quote_requests;
@@ -171,34 +203,44 @@ CREATE POLICY "Public quote submit" ON public.quote_requests FOR INSERT WITH CHE
 );
 
 DROP POLICY IF EXISTS "Admin quotes read" ON public.quote_requests;
-CREATE POLICY "Admin quotes read" ON public.quote_requests FOR SELECT TO authenticated USING (true);
+CREATE POLICY "Admin quotes read" ON public.quote_requests FOR SELECT TO authenticated USING ((SELECT public.is_admin()));
 
 DROP POLICY IF EXISTS "Admin quotes update" ON public.quote_requests;
-CREATE POLICY "Admin quotes update" ON public.quote_requests FOR UPDATE TO authenticated USING (true) WITH CHECK (true);
+CREATE POLICY "Admin quotes update" ON public.quote_requests FOR UPDATE TO authenticated USING ((SELECT public.is_admin())) WITH CHECK ((SELECT public.is_admin()));
 
 DROP POLICY IF EXISTS "Admin quotes delete" ON public.quote_requests;
-CREATE POLICY "Admin quotes delete" ON public.quote_requests FOR DELETE TO authenticated USING (true);
+CREATE POLICY "Admin quotes delete" ON public.quote_requests FOR DELETE TO authenticated USING ((SELECT public.is_admin()));
 
 -- 6. SITE BRANDING
 DROP POLICY IF EXISTS "Public branding read" ON public.site_branding;
 CREATE POLICY "Public branding read" ON public.site_branding FOR SELECT USING (true);
 
 DROP POLICY IF EXISTS "Admin branding all" ON public.site_branding;
-CREATE POLICY "Admin branding all" ON public.site_branding FOR ALL TO authenticated USING (true) WITH CHECK (true);
+DROP POLICY IF EXISTS "Admin site_branding insert" ON public.site_branding;
+CREATE POLICY "Admin site_branding insert" ON public.site_branding FOR INSERT TO authenticated WITH CHECK ((SELECT public.is_admin()));
+DROP POLICY IF EXISTS "Admin site_branding update" ON public.site_branding;
+CREATE POLICY "Admin site_branding update" ON public.site_branding FOR UPDATE TO authenticated USING ((SELECT public.is_admin())) WITH CHECK ((SELECT public.is_admin()));
+DROP POLICY IF EXISTS "Admin site_branding delete" ON public.site_branding;
+CREATE POLICY "Admin site_branding delete" ON public.site_branding FOR DELETE TO authenticated USING ((SELECT public.is_admin()));
 
 -- 7. SITE THEME
 DROP POLICY IF EXISTS "Public theme read" ON public.site_theme;
 CREATE POLICY "Public theme read" ON public.site_theme FOR SELECT USING (true);
 
 DROP POLICY IF EXISTS "Admin theme all" ON public.site_theme;
-CREATE POLICY "Admin theme all" ON public.site_theme FOR ALL TO authenticated USING (true) WITH CHECK (true);
+DROP POLICY IF EXISTS "Admin site_theme insert" ON public.site_theme;
+CREATE POLICY "Admin site_theme insert" ON public.site_theme FOR INSERT TO authenticated WITH CHECK ((SELECT public.is_admin()));
+DROP POLICY IF EXISTS "Admin site_theme update" ON public.site_theme;
+CREATE POLICY "Admin site_theme update" ON public.site_theme FOR UPDATE TO authenticated USING ((SELECT public.is_admin())) WITH CHECK ((SELECT public.is_admin()));
+DROP POLICY IF EXISTS "Admin site_theme delete" ON public.site_theme;
+CREATE POLICY "Admin site_theme delete" ON public.site_theme FOR DELETE TO authenticated USING ((SELECT public.is_admin()));
 
 -- 8. PAGE VIEWS
 DROP POLICY IF EXISTS "Public page view beacon" ON public.page_views;
 CREATE POLICY "Public page view beacon" ON public.page_views FOR INSERT WITH CHECK (true);
 
 DROP POLICY IF EXISTS "Admin page views read" ON public.page_views;
-CREATE POLICY "Admin page views read" ON public.page_views FOR SELECT TO authenticated USING (true);
+CREATE POLICY "Admin page views read" ON public.page_views FOR SELECT TO authenticated USING ((SELECT public.is_admin()));
 
 -- ==============================================================================
 -- STORAGE BUCKET: media
@@ -213,15 +255,15 @@ CREATE POLICY "Public read storage media" ON storage.objects
 
 DROP POLICY IF EXISTS "Admin upload storage media" ON storage.objects;
 CREATE POLICY "Admin upload storage media" ON storage.objects
-    FOR INSERT TO authenticated WITH CHECK (bucket_id = 'media');
+    FOR INSERT TO authenticated WITH CHECK (bucket_id = 'media' AND (SELECT public.is_admin()));
 
 DROP POLICY IF EXISTS "Admin update storage media" ON storage.objects;
 CREATE POLICY "Admin update storage media" ON storage.objects
-    FOR UPDATE TO authenticated USING (bucket_id = 'media') WITH CHECK (bucket_id = 'media');
+    FOR UPDATE TO authenticated USING (bucket_id = 'media' AND (SELECT public.is_admin())) WITH CHECK (bucket_id = 'media' AND (SELECT public.is_admin()));
 
 DROP POLICY IF EXISTS "Admin delete storage media" ON storage.objects;
 CREATE POLICY "Admin delete storage media" ON storage.objects
-    FOR DELETE TO authenticated USING (bucket_id = 'media');
+    FOR DELETE TO authenticated USING (bucket_id = 'media' AND (SELECT public.is_admin()));
 
 -- ==============================================================================
 -- STORED PROCEDURE: get_analytics_summary
@@ -231,6 +273,7 @@ CREATE OR REPLACE FUNCTION public.get_analytics_summary(days INT DEFAULT 30)
 RETURNS JSONB
 LANGUAGE plpgsql
 SECURITY DEFINER
+SET search_path = public
 AS $$
 DECLARE
     v_cutoff TIMESTAMPTZ;
@@ -242,8 +285,8 @@ DECLARE
     v_top_referrers JSONB;
     v_quotes_trend JSONB;
 BEGIN
-    -- Only allow authenticated admin calls
-    IF auth.role() <> 'authenticated' THEN
+    -- Only allow admin calls
+    IF NOT public.is_admin() THEN
         RAISE EXCEPTION 'Unauthorized';
     END IF;
 
@@ -328,6 +371,9 @@ BEGIN
 END;
 $$;
 
+REVOKE EXECUTE ON FUNCTION public.get_analytics_summary(INT) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.get_analytics_summary(INT) TO authenticated;
+
 -- ==============================================================================
 -- STORED PROCEDURE: cleanup_old_page_views
 -- Automatically prunes page_views older than the retention threshold (default: 90 days)
@@ -337,12 +383,13 @@ CREATE OR REPLACE FUNCTION public.cleanup_old_page_views(retention_days INT DEFA
 RETURNS BIGINT
 LANGUAGE plpgsql
 SECURITY DEFINER
+SET search_path = public
 AS $$
 DECLARE
     v_deleted BIGINT;
     v_cutoff TIMESTAMPTZ;
 BEGIN
-    IF auth.role() <> 'authenticated' THEN
+    IF auth.role() = 'anon' OR (auth.role() = 'authenticated' AND NOT public.is_admin()) THEN
         RAISE EXCEPTION 'Unauthorized';
     END IF;
 
@@ -499,8 +546,26 @@ ALTER TABLE public.crm_leads ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.crm_activities ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "Admin crm_leads all" ON public.crm_leads;
-CREATE POLICY "Admin crm_leads all" ON public.crm_leads FOR ALL TO authenticated USING (true) WITH CHECK (true);
+DROP POLICY IF EXISTS "Admin crm_leads select" ON public.crm_leads;
+CREATE POLICY "Admin crm_leads select" ON public.crm_leads FOR SELECT TO authenticated USING ((SELECT public.is_admin()));
+DROP POLICY IF EXISTS "Admin crm_leads insert" ON public.crm_leads;
+CREATE POLICY "Admin crm_leads insert" ON public.crm_leads FOR INSERT TO authenticated WITH CHECK ((SELECT public.is_admin()));
+DROP POLICY IF EXISTS "Admin crm_leads update" ON public.crm_leads;
+CREATE POLICY "Admin crm_leads update" ON public.crm_leads FOR UPDATE TO authenticated USING ((SELECT public.is_admin())) WITH CHECK ((SELECT public.is_admin()));
+DROP POLICY IF EXISTS "Admin crm_leads delete" ON public.crm_leads;
+CREATE POLICY "Admin crm_leads delete" ON public.crm_leads FOR DELETE TO authenticated USING ((SELECT public.is_admin()));
 
 DROP POLICY IF EXISTS "Admin crm_activities all" ON public.crm_activities;
-CREATE POLICY "Admin crm_activities all" ON public.crm_activities FOR ALL TO authenticated USING (true) WITH CHECK (true);
+DROP POLICY IF EXISTS "Admin crm_activities select" ON public.crm_activities;
+CREATE POLICY "Admin crm_activities select" ON public.crm_activities FOR SELECT TO authenticated USING ((SELECT public.is_admin()));
+DROP POLICY IF EXISTS "Admin crm_activities insert" ON public.crm_activities;
+CREATE POLICY "Admin crm_activities insert" ON public.crm_activities FOR INSERT TO authenticated WITH CHECK ((SELECT public.is_admin()));
+DROP POLICY IF EXISTS "Admin crm_activities update" ON public.crm_activities;
+CREATE POLICY "Admin crm_activities update" ON public.crm_activities FOR UPDATE TO authenticated USING ((SELECT public.is_admin())) WITH CHECK ((SELECT public.is_admin()));
+DROP POLICY IF EXISTS "Admin crm_activities delete" ON public.crm_activities;
+CREATE POLICY "Admin crm_activities delete" ON public.crm_activities FOR DELETE TO authenticated USING ((SELECT public.is_admin()));
 
+-- RLS does not filter TRUNCATE, and anon has no business in the private tables.
+REVOKE TRUNCATE ON ALL TABLES IN SCHEMA public FROM anon, authenticated;
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public REVOKE TRUNCATE ON TABLES FROM anon, authenticated;
+REVOKE ALL ON public.crm_leads, public.crm_activities FROM anon;

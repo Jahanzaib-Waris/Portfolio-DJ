@@ -48,5 +48,13 @@ CREATE INDEX IF NOT EXISTS idx_radar_items_last_seen ON public.radar_items (last
 ALTER TABLE public.radar_items ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "Admin radar_items all" ON public.radar_items;
-CREATE POLICY "Admin radar_items all" ON public.radar_items
-    FOR ALL TO authenticated USING (true) WITH CHECK (true);
+DROP POLICY IF EXISTS "Admin radar_items select" ON public.radar_items;
+CREATE POLICY "Admin radar_items select" ON public.radar_items FOR SELECT TO authenticated USING ((SELECT public.is_admin()));
+DROP POLICY IF EXISTS "Admin radar_items insert" ON public.radar_items;
+CREATE POLICY "Admin radar_items insert" ON public.radar_items FOR INSERT TO authenticated WITH CHECK ((SELECT public.is_admin()));
+DROP POLICY IF EXISTS "Admin radar_items update" ON public.radar_items;
+CREATE POLICY "Admin radar_items update" ON public.radar_items FOR UPDATE TO authenticated USING ((SELECT public.is_admin())) WITH CHECK ((SELECT public.is_admin()));
+DROP POLICY IF EXISTS "Admin radar_items delete" ON public.radar_items;
+CREATE POLICY "Admin radar_items delete" ON public.radar_items FOR DELETE TO authenticated USING ((SELECT public.is_admin()));
+
+REVOKE ALL ON public.radar_items FROM anon;

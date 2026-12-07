@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "@supabase/supabase-js";
+import { isAdmin, secretMatches, withCors } from "../_shared/http.ts";
 import { fetchHnItems, fetchRemoteItems } from "../_shared/radar/sources.js";
 import { computeOpportunityScore } from "../_shared/radar/scoring.js";
 
@@ -8,7 +9,7 @@ import { computeOpportunityScore } from "../_shared/radar/scoring.js";
  * in public.radar_items, and (optionally) emails a digest of new contract-fit posts.
  *
  * Triggered by pg_cron (supabase/radar_cron.sql, header x-cron-secret) or by a
- * signed-in admin pressing "Refresh Feeds" in the radar (Authorization: Bearer <user JWT>).
+ * signed-in admin (app_metadata.role) pressing "Refresh Feeds" in the radar (Authorization: Bearer <user JWT>).
  *
  * Secrets (supabase secrets set ...):
  *   RADAR_CRON_SECRET     required for the scheduled call
@@ -20,7 +21,6 @@ import { computeOpportunityScore } from "../_shared/radar/scoring.js";
  */
 
 const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-cron-secret",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
@@ -39,7 +39,7 @@ const chunk = <T>(arr: T[], size: number): T[][] =>
 
 async function isAuthorised(req: Request): Promise<boolean> {
   const cronSecret = Deno.env.get("RADAR_CRON_SECRET");
-  if (cronSecret && req.headers.get("x-cron-secret") === cronSecret) return true;
+  if (secretMatches(req.headers.get("x-cron-secret"), cronSecret)) return true;
 
   const auth = req.headers.get("Authorization");
   if (!auth) return false;
@@ -49,7 +49,7 @@ async function isAuthorised(req: Request): Promise<boolean> {
     { global: { headers: { Authorization: auth } } },
   );
   const { data: { user }, error } = await userClient.auth.getUser();
-  return Boolean(user) && !error;
+  return !error && isAdmin(user);
 }
 
 function toRow(item: RadarItem, nowIso: string) {
@@ -92,7 +92,7 @@ async function sendEmail(apiKey: string, payload: Record<string, unknown>) {
   if (!res.ok) throw new Error(`Resend ${res.status}: ${await res.text()}`);
 }
 
-Deno.serve(async (req) => {
+Deno.serve(withCors(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
   if (!(await isAuthorised(req))) return json({ error: "Unauthorized" }, 401);
@@ -119,7 +119,8 @@ Deno.serve(async (req) => {
       sources[name] = `${r.value.length} items`;
       for (const item of r.value) if (item.url && !byUrl.has(item.url)) byUrl.set(item.url, item);
     } else {
-      sources[name] = `error: ${r.reason?.message ?? r.reason}`;
+      console.error("radar-ingest source", name, r.reason);
+      sources[name] = "error";
     }
   });
 
@@ -134,7 +135,10 @@ Deno.serve(async (req) => {
       break;
     }
   }
-  if (upsertError) return json({ success: false, error: upsertError, sources }, 500);
+  if (upsertError) {
+    console.error("radar-ingest upsert", upsertError);
+    return json({ success: false, error: "Could not save radar items", sources }, 500);
+  }
 
   const { count: newCount } = await supabase
     .from("radar_items")
@@ -165,7 +169,8 @@ Deno.serve(async (req) => {
       .limit(10);
 
     if (error) {
-      digest.status = `error: ${error.message}`;
+      console.error("radar-ingest digest", error.message);
+      digest.status = "error";
     } else if (!top || top.length === 0) {
       digest.status = "nothing new above threshold";
     } else {
@@ -194,12 +199,13 @@ Deno.serve(async (req) => {
           const res = await fetch(webhook, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ content: text.slice(0, 1900), text: text.slice(0, 1900) }),
+            body: JSON.stringify({ content: text.slice(0, 1900), text: text.slice(0, 1900), allowed_mentions: { parse: [] } }),
           });
           if (res.ok) sent = true;
         }
       } catch (err) {
-        digest.status = `error: ${(err as Error).message}`;
+        console.error("radar-ingest digest", err);
+        digest.status = "error";
       }
 
       if (sent) {
@@ -216,4 +222,4 @@ Deno.serve(async (req) => {
 
   console.log("radar-ingest", JSON.stringify({ sources, fetched: rows.length, new: newCount, digest }));
   return json({ success: true, fetched: rows.length, new: newCount ?? 0, sources, digest });
-});
+}));

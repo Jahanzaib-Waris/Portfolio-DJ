@@ -12,7 +12,11 @@ There is no application server. The browser talks to Supabase directly with the 
 2. **Schema:** SQL Editor → paste and run `supabase/schema.sql`. It is idempotent (`IF NOT EXISTS`, `DROP POLICY IF EXISTS`, `ON CONFLICT DO NOTHING`), so re-running after edits is safe. It creates the tables, RLS policies, the public-read `media` storage bucket and its write policies, the analytics RPCs, the CRM tables, and seed rows (branding, theme, starter posts).
 3. **Optional content:** run `supabase/seed_scheduled_blogs.sql` for the dated editorial-calendar posts.
 4. **Admin user:** Authentication → Users → Add user (email + password). This is the account you sign into `/admin` with.
-5. **Disable public sign-ups:** Authentication → Sign In / Providers → turn off "Allow new users to sign up". RLS treats *any* authenticated user as admin, so open sign-ups would make everyone an admin.
+5. **Admin role:** in the SQL Editor run the statement below with the admin's email, then sign out and in. Policies and functions ignore signed-in users without it.
+   ```sql
+   update auth.users set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"role":"admin"}' where email = '<admin email>';
+   ```
+6. **Disable public sign-ups:** Authentication → Sign In / Providers → turn off "Allow new users to sign up".
 
 ## 2. Deploy the Edge Functions
 
@@ -122,8 +126,9 @@ Lets you see what a known contact did on the site: pages they read before sendin
 3. **Deploy the frontend** (`firebase deploy --only hosting`). The app works before step 1 (it falls back to sending the quote without a visitor ID and shows "Visit tracking isn't set up yet"), but the privacy page states a 90-day / 12-month retention, so apply step 1 **before** the frontend goes live.
 4. Re-read `/privacy` and adjust it to your situation. Privacy law differs by country, and the notice is a plain-language draft, not legal advice.
 
-## Current production state (2026-11-09)
+## Current production state (2026-12-07)
 
+- Security fixes applied 2026-12-07: `fixes/2026-12-security.sql`; all four functions and the site redeployed; public sign-up is **off**; the one admin user has `app_metadata.role = admin`.
 - Project `fbeegpzrbocqgyxeqqtc`: `radar.sql`, `quote_notify.sql` and `radar_cron.sql` are applied; `radar-ingest` and `quote-notify` are deployed; Vault holds `project_url`, `radar_cron_secret`, `quote_webhook_secret`.
 - Function secrets set: `RADAR_CRON_SECRET`, `QUOTE_WEBHOOK_SECRET`, `SITE_URL`, `NOTIFY_WEBHOOK_URL` (Discord). No email provider (no `RESEND_API_KEY`), so email alerts and the visitor auto-reply are off.
 - `visitors.sql` is applied (2026-11-09): `quote_requests.visitor_id`, `crm_leads.track_token`, `visitor_links`, the `link_visitor` function and an updated `cleanup_old_page_views`; the `quote-notify` function was redeployed to link visitors. A second scheduled job, `page-views-retention-weekly` (Sundays 03:30 UTC), deletes unlinked page views older than 90 days (linked visitors: 365 days).
@@ -136,7 +141,7 @@ Lets you see what a known contact did on the site: pages they read before sendin
 
 - **Schema changes** are applied by running SQL in the Supabase SQL Editor; update `supabase/schema.sql` in the same commit so it stays the source of truth. `schema.sql` is for fresh setups: `INSERT ... ON CONFLICT DO NOTHING` seed rows never overwrite an existing row, so changed defaults (e.g. the theme fonts) do not alter a live database — change those through the admin UI.
 - **Free-tier pausing.** Supabase pauses idle free projects after about a week. A paused project can stop resolving in DNS, which looks like the project was deleted (`ENOTFOUND`). Check the dashboard for "Paused" and restore it before debugging anything else.
-- **Analytics retention.** `cleanup_old_page_views(retention_days)` trims old `page_views` rows, but it rejects anything that is not an authenticated JWT, so it cannot be run from the SQL Editor and no admin UI calls it yet. Invoke it with `supabase.rpc('cleanup_old_page_views', { retention_days: 90 })` from a signed-in session (e.g. the browser console on `/admin`), or schedule it with `pg_cron` after relaxing that check.
+- **Analytics retention.** `cleanup_old_page_views(retention_days)` trims old `page_views` rows. The weekly cron job runs it (see below); from a browser it needs a signed-in admin.
 - **Sitemap and feed.** `npm run build` first runs `scripts/generate-seo.mjs`, which reads the published posts (public anon read, same rule as the site) and the prototype slugs and rewrites `frontend/public/sitemap.xml` and `feed.xml`. If Supabase is unreachable or returns no posts it keeps the existing files and the build continues. A post only shows up after the next build and deploy; posts with a future date are added once their date has passed and you rebuild. Run `npm --prefix frontend run seo` to regenerate without building, and commit the changed files.
 - **Custom domain.** Add it under Firebase Hosting → Add custom domain, then update the canonical URL base in `useDocumentMeta.js`, `index.html`, `sitemap.xml`, `feed.xml`, and `robots.txt`.
 - **Rollback.** Firebase Hosting keeps release history; roll back from the Hosting console.

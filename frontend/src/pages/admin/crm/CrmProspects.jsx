@@ -7,6 +7,7 @@ import { useToast } from '../../../components/admin/toastStore'
 import { SOURCES, STAGES, TEMPERATURES } from './crmConstants'
 import LeadDetailDrawer from './LeadDetailDrawer'
 import { localDateStr } from '../../../utils/dates'
+import { csvCell } from '../../../utils/csv'
 
 export default function CrmProspects() {
   const toast = useToast()
@@ -145,17 +146,17 @@ export default function CrmProspects() {
   const exportCsv = () => {
     const headers = ['Name', 'Company', 'Job Title', 'Email', 'Phone', 'LinkedIn', 'Stage', 'Temperature', 'Source', 'Value', 'Next Follow Up']
     const rows = filteredLeads.map((l) => [
-      `"${(l.name || '').replace(/"/g, '""')}"`,
-      `"${(l.company || '').replace(/"/g, '""')}"`,
-      `"${(l.job_title || '').replace(/"/g, '""')}"`,
-      `"${(l.email || '').replace(/"/g, '""')}"`,
-      `"${(l.phone || '').replace(/"/g, '""')}"`,
-      `"${(l.linkedin_url || '').replace(/"/g, '""')}"`,
-      `"${l.stage || ''}"`,
-      `"${l.temperature || ''}"`,
-      `"${l.source || ''}"`,
-      l.deal_value || 0,
-      `"${l.next_follow_up || ''}"`,
+      csvCell(l.name),
+      csvCell(l.company),
+      csvCell(l.job_title),
+      csvCell(l.email),
+      csvCell(l.phone),
+      csvCell(l.linkedin_url),
+      csvCell(l.stage),
+      csvCell(l.temperature),
+      csvCell(l.source),
+      Number(l.deal_value) || 0,
+      csvCell(l.next_follow_up),
     ])
     const csvContent =
       'data:text/csv;charset=utf-8,' +

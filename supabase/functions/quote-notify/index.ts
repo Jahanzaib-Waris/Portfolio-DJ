@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "@supabase/supabase-js";
+import { secretMatches } from "../_shared/http.ts";
 
 /**
  * quote-notify — runs when a row is inserted into public.quote_requests
@@ -52,7 +53,7 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
   const expected = Deno.env.get("QUOTE_WEBHOOK_SECRET");
-  if (!expected || req.headers.get("x-webhook-secret") !== expected) {
+  if (!secretMatches(req.headers.get("x-webhook-secret"), expected)) {
     return json({ error: "Unauthorized" }, 401);
   }
 
@@ -165,7 +166,7 @@ Deno.serve(async (req) => {
       const res = await fetch(webhook, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ content: summary.slice(0, 1900), text: summary.slice(0, 1900) }),
+        body: JSON.stringify({ content: summary.slice(0, 1900), text: summary.slice(0, 1900), allowed_mentions: { parse: [] } }),
       });
       results.webhook = res.ok ? "sent" : `error: ${res.status}`;
     } catch (err) {

@@ -738,6 +738,7 @@ export const helpTopics = [
         body: (
           <Ul>
             <li>Reload and sign in again.</li>
+            <li>Lists that are empty for one account only: that user is missing the admin role in Supabase (see the deployment guide).</li>
             <li>If errors persist after a quiet week, the free Supabase project may have paused: restore it from the Supabase dashboard.</li>
             <li>A change that isn&rsquo;t showing on the public site may be a cached page; wait a minute and reload.</li>
           </Ul>

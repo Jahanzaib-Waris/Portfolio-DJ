@@ -37,8 +37,16 @@ CREATE INDEX IF NOT EXISTS idx_visitor_links_lead ON public.visitor_links (lead_
 
 ALTER TABLE public.visitor_links ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Admin visitor_links all" ON public.visitor_links;
-CREATE POLICY "Admin visitor_links all" ON public.visitor_links
-    FOR ALL TO authenticated USING (true) WITH CHECK (true);
+DROP POLICY IF EXISTS "Admin visitor_links select" ON public.visitor_links;
+CREATE POLICY "Admin visitor_links select" ON public.visitor_links FOR SELECT TO authenticated USING ((SELECT public.is_admin()));
+DROP POLICY IF EXISTS "Admin visitor_links insert" ON public.visitor_links;
+CREATE POLICY "Admin visitor_links insert" ON public.visitor_links FOR INSERT TO authenticated WITH CHECK ((SELECT public.is_admin()));
+DROP POLICY IF EXISTS "Admin visitor_links update" ON public.visitor_links;
+CREATE POLICY "Admin visitor_links update" ON public.visitor_links FOR UPDATE TO authenticated USING ((SELECT public.is_admin())) WITH CHECK ((SELECT public.is_admin()));
+DROP POLICY IF EXISTS "Admin visitor_links delete" ON public.visitor_links;
+CREATE POLICY "Admin visitor_links delete" ON public.visitor_links FOR DELETE TO authenticated USING ((SELECT public.is_admin()));
+
+REVOKE ALL ON public.visitor_links FROM anon;
 
 -- 4. Public entry point used when a visitor opens a tracked link (?ref=<token>).
 --    It never reveals whether a token exists and ignores malformed input.
@@ -85,7 +93,7 @@ DECLARE
     v_cutoff TIMESTAMPTZ;
     v_linked_cutoff TIMESTAMPTZ;
 BEGIN
-    IF auth.role() = 'anon' THEN
+    IF auth.role() = 'anon' OR (auth.role() = 'authenticated' AND NOT public.is_admin()) THEN
         RAISE EXCEPTION 'Unauthorized';
     END IF;
 

@@ -42,7 +42,7 @@ EXCEPTION WHEN OTHERS THEN
 END;
 $$;
 
-REVOKE ALL ON FUNCTION public.notify_quote_insert() FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.notify_quote_insert() FROM PUBLIC, anon, authenticated;
 
 DROP TRIGGER IF EXISTS trg_notify_quote_insert ON public.quote_requests;
 CREATE TRIGGER trg_notify_quote_insert

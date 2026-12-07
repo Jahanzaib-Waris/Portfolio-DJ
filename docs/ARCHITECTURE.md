@@ -90,7 +90,7 @@ Portfolio-DJ/
 
 ## 3. Data model (`supabase/schema.sql`)
 
-All tables have RLS enabled. "Admin" below means any `authenticated` Supabase user — there is a single admin account, and sign-ups should stay disabled in the Supabase dashboard.
+All tables have RLS enabled. "Admin" below means an `authenticated` user whose `app_metadata.role` is `admin` (`public.is_admin()`). Other signed-in users get public access only. Keep sign-ups disabled in the Supabase dashboard all the same.
 
 | Table | Purpose | Key columns | Public access | Admin |
 |---|---|---|---|---|
@@ -141,10 +141,10 @@ CRM stage values: `lead`, `contacted`, `proposal`, `negotiation`, `closed_won`, 
 
 - **Sign-in:** `supabase.auth.signInWithPassword(email, password)`. `AuthProvider` subscribes to `onAuthStateChange`; the Supabase SDK persists and silently refreshes the session (`persistSession`, `autoRefreshToken`). There is no custom token store.
 - **Route guard:** `RequireAuth` blocks `/admin/*` until a session exists, preserving the originally requested URL for the post-login redirect. `/admin/login` sits outside the guard.
-- **The real enforcement is RLS**, not the guard. Hiding a route is UX; the policies in §3 are what stop an anonymous caller from writing or reading private rows. Every admin-only table grants access only `TO authenticated`.
-- **Single admin:** policies treat any authenticated user as admin. Keep public sign-ups disabled in Supabase Auth settings, or add a role check to the policies.
+- **The real enforcement is RLS**, not the guard. Hiding a route is UX; the policies in §3 are what stop a caller from writing or reading private rows. Admin policies are one per operation, `TO authenticated`, and check `public.is_admin()`; storage writes on `media` do the same.
+- **Admin role:** set server-side in `auth.users.raw_app_meta_data` (`{"role":"admin"}`); the user signs out and in so the token carries it. Without it the admin screens are empty and the functions answer 401. Keep public sign-ups disabled.
 - **Login throttling** is Supabase Auth's built-in rate limiting.
-- **Edge Functions** (`ai-proxy`, `apollo-proxy`) are deployed with `verify_jwt = true` *and* re-verify the caller with `supabase.auth.getUser()` before doing anything, returning 401 otherwise. They take third-party API keys in the request body, so they must never be callable anonymously.
+- **Edge Functions** `ai-proxy` and `apollo-proxy` are deployed with `verify_jwt = true` *and* require an admin user (`getUser()` plus `isAdmin`), as does a browser call to `radar-ingest`. CORS allows only the site and `localhost:5173`; guards live in `supabase/functions/_shared/http.ts`. They take third-party API keys in the request body, so they must never be callable anonymously.
 - **Third-party keys** (Ollama, Groq, OpenAI, Apollo) are entered in `/admin/settings/integrations` and stored in the admin's **browser `localStorage`** — they never reach the database or git. The trade-off is that they are per-browser and readable by any script on the page; acceptable for a single-admin tool, not for multi-user.
 - **Content safety:** post HTML is sanitized with DOMPurify before rendering (`RichTextContent`).
 
@@ -241,7 +241,7 @@ npm run lint
 
 There is no local backend to start. The dev server talks to whichever Supabase project `.env` points at, so **local development writes to the same database as production unless you point `.env` at a separate project**. Only the anon key belongs in the frontend; never put the service-role key there.
 
-Database setup on a fresh Supabase project: run `supabase/schema.sql` in the SQL Editor (idempotent), then optionally `supabase/seed_scheduled_blogs.sql`, then create the admin user under Authentication → Users and disable public sign-ups.
+Database setup on a fresh Supabase project: run `supabase/schema.sql` in the SQL Editor (idempotent; `radar.sql` and `visitors.sql` need it first), then optionally `supabase/seed_scheduled_blogs.sql`, then create the admin user under Authentication → Users, give it the admin role (`DEPLOYMENT.md` §1) and disable public sign-ups.
 
 **Checking changes.**
 - *Browser:* public pages need no login. Create a temporary `.claude/launch.json` (`npm --prefix frontend run dev -- --port 5173 --strictPort`), start it with the preview tool, and **delete it before committing** (it is untracked, so `git add -A` would include it). Admin screens need a signed-in session: verify their data queries by SQL/API and ask the user to look at the UI.
@@ -265,5 +265,5 @@ Frontend: `npm run build` then `firebase deploy --only hosting`. Edge Functions:
 - **Bulk actions** — no multi-select delete.
 - **Per-post link previews** — needs SSR or a prerender/proxy step.
 - **Automated tests** — there is no frontend test suite; verification is manual (`docs/TESTING.md`).
-- **Role-based admin** — any authenticated user is admin (see §5).
+- **Multiple admin roles** — there is one `admin` role (see §5).
 - **Multi-theme gallery** — `site_theme` is a singleton by design.

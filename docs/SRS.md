@@ -78,10 +78,10 @@ This document covers:
 
 ## 3. Data Models & Database Schemas
 
-The authoritative definition is `supabase/schema.sql`. "Admin" means an authenticated Supabase user (single-admin deployment; public sign-ups are disabled).
+The authoritative definition is `supabase/schema.sql`. "Admin" means an authenticated Supabase user with `app_metadata.role = admin` (single-admin deployment; public sign-ups are disabled).
 
 ### 3.1 Authentication
-Supabase Auth, email + password. There is no separate user table in the app schema. Access to `/admin/*` requires a valid session in the UI, and — the actual security boundary — every admin-only table and storage write is guarded by RLS policies `TO authenticated`.
+Supabase Auth, email + password. There is no separate user table in the app schema. Access to `/admin/*` requires a valid session in the UI, and — the actual security boundary — every admin-only table and storage write is guarded by RLS policies `TO authenticated` that check `public.is_admin()`.
 
 ### 3.2 Profile & Skills
 - **`profiles` (singleton):** `name`, `tagline`, `bio`, `photo`, `resume`, `email`, `github_url`, `linkedin_url`, `updated_at`. Public read; admin write.
@@ -218,7 +218,7 @@ When an author re-opens the post in the admin panel, `parseHTMLToBlocks()` extra
 - Authorization is enforced by PostgreSQL RLS, not by the UI route guard. Anonymous callers can only read public content and insert quote requests and page views.
 - Edge Functions require a valid user JWT (`verify_jwt = true`) and re-validate it with `auth.getUser()`.
 - Password change uses `supabase.auth.updateUser`.
-- Public sign-ups must remain disabled, because RLS treats every authenticated user as admin.
+- Admin access requires `app_metadata.role = admin`; public sign-ups must remain disabled as a second layer.
 
 ### 5.2 Abuse Controls
 - **Login:** Supabase Auth's built-in rate limiting.

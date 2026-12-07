@@ -3,7 +3,7 @@ import { Link, useOutletContext } from 'react-router-dom'
 import useDocumentMeta from '../hooks/useDocumentMeta'
 import { isDoNotTrack, isOptedOut, setTrackingOptOut } from '../utils/visitor'
 
-const UPDATED = '9 November 2026'
+const UPDATED = '7 December 2026'
 
 export default function Privacy() {
   useDocumentMeta({
@@ -80,7 +80,8 @@ export default function Privacy() {
           <h2 className="mb-2 text-xl font-bold text-white">Who else sees it</h2>
           <p>
             Your enquiry is stored with Supabase (database) and a short notification of it is sent to a private Discord channel
-            that only I can read. Hosting is on Firebase (Google). Nothing else receives your details.
+            that only I can read. If tracking is on in your browser, the notification also lists the pages you viewed here before
+            contacting me. Hosting is on Firebase (Google). Nothing else receives your details.
           </p>
         </section>
 

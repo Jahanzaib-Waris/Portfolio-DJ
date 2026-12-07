@@ -1,8 +1,8 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "@supabase/supabase-js";
+import { isAdmin, withCors } from "../_shared/http.ts";
 
 const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-api-key",
   "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
 };
@@ -16,7 +16,7 @@ function cleanDomain(input?: string): string {
   return d;
 }
 
-Deno.serve(async (req) => {
+Deno.serve(withCors(async (req) => {
   // Handle CORS preflight
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
@@ -38,7 +38,7 @@ Deno.serve(async (req) => {
   });
 
   const { data: { user }, error: authError } = await supabase.auth.getUser();
-  if (authError || !user) {
+  if (authError || !isAdmin(user)) {
     return new Response(
       JSON.stringify({ success: false, error: "Unauthorized: Invalid or expired session token" }),
       { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
@@ -74,12 +74,12 @@ Deno.serve(async (req) => {
       );
 
       if (!testRes.ok) {
-        const errText = await testRes.text();
+        console.error("apollo-proxy upstream", testRes.status, await testRes.text());
         return new Response(
           JSON.stringify({
             success: false,
             status: testRes.status,
-            error: `Apollo verification failed (${testRes.status}): ${errText}`,
+            error: `Apollo verification failed (${testRes.status})`,
           }),
           { status: testRes.status, headers: { ...corsHeaders, "Content-Type": "application/json" } }
         );
@@ -103,7 +103,7 @@ Deno.serve(async (req) => {
     }
 
     const titles = personTitles && Array.isArray(personTitles) && personTitles.length > 0
-      ? personTitles
+      ? personTitles.slice(0, 20).map((t: unknown) => String(t).slice(0, 100))
       : [
           "Founder",
           "Co-Founder",
@@ -142,12 +142,12 @@ Deno.serve(async (req) => {
     );
 
     if (!searchRes.ok) {
-      const errText = await searchRes.text();
+      console.error("apollo-proxy upstream", searchRes.status, await searchRes.text());
       return new Response(
         JSON.stringify({
           success: false,
           status: searchRes.status,
-          error: `Apollo search failed (${searchRes.status}): ${errText}`,
+          error: `Apollo search failed (${searchRes.status})`,
         }),
         { status: searchRes.status, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
@@ -232,9 +232,10 @@ Deno.serve(async (req) => {
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (err) {
+    console.error("apollo-proxy", err);
     return new Response(
-      JSON.stringify({ success: false, error: (err as Error).message || "Internal error" }),
+      JSON.stringify({ success: false, error: "Internal error" }),
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }
-});
+}));

@@ -56,3 +56,6 @@ supabase/.temp/
 *.zip
 Logo icon*
 
+
+# security audit reports (public repo)
+docs/audits/

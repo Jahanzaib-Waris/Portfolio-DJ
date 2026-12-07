@@ -198,6 +198,7 @@ curl -s -X POST "$URL/functions/v1/ai-proxy" -H "apikey: $KEY" -d '{}'  # 401, n
 ```
 
 - [ ] All of the above behave as stated
+- [ ] A signed-in user without `app_metadata.role = admin` reads no private rows and cannot upload (test on a non-production project)
 - [ ] A direct anonymous insert into `quote_requests` with an empty `name` is rejected
 - [ ] Anonymous storage upload to the `media` bucket is rejected; public read of an existing file works
 
@@ -231,7 +232,7 @@ After `firebase deploy --only hosting` (see `DEPLOYMENT.md`):
   access; add a CAPTCHA or Edge Function if spam appears.
 - **Integration keys live in `localStorage`**, so they are per-browser and must be re-entered on
   each device.
-- **Any authenticated user is admin.** Keep public sign-ups disabled.
+- **Admin means `app_metadata.role = admin`.** Keep public sign-ups disabled as well.
 - **`sitemap.xml` and `feed.xml` are generated at build time** (`npm run build`); a post published after the last deploy is missing until the next one. Check that every published post appears in both and that nothing future-dated or unpublished does.
 - **Link-preview bots** (Slack, X, Facebook) see only the static `index.html` tags, not per-post
   titles or images.

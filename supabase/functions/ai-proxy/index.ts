@@ -1,13 +1,13 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "@supabase/supabase-js";
+import { isAdmin, withCors } from "../_shared/http.ts";
 
 const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-api-key",
   "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
 };
 
-Deno.serve(async (req) => {
+Deno.serve(withCors(async (req) => {
   // CORS Preflight
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
@@ -29,7 +29,7 @@ Deno.serve(async (req) => {
   });
 
   const { data: { user }, error: authError } = await supabase.auth.getUser();
-  if (authError || !user) {
+  if (authError || !isAdmin(user)) {
     return new Response(
       JSON.stringify({ success: false, error: "Unauthorized: Invalid or expired session token" }),
       { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
@@ -39,6 +39,14 @@ Deno.serve(async (req) => {
   try {
     const body = await req.json().catch(() => ({}));
     const { provider = "ollama_cloud", action = "chat", apiKey, model, messages, temperature = 0.7 } = body;
+
+    // The only caller sends a system and a user prompt, so these limits are generous.
+    if (messages !== undefined && (!Array.isArray(messages) || messages.length > 20 || JSON.stringify(messages).length > 100_000)) {
+      return new Response(
+        JSON.stringify({ success: false, error: "Request too large" }),
+        { status: 413, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
 
     // Handle Ollama Cloud
     if (provider === "ollama_cloud") {
@@ -59,12 +67,12 @@ Deno.serve(async (req) => {
         });
 
         if (!testRes.ok) {
-          const errText = await testRes.text();
+          console.error("ai-proxy upstream", testRes.status, await testRes.text());
           return new Response(
             JSON.stringify({
               success: false,
               status: testRes.status,
-              error: `Ollama Cloud verification failed (${testRes.status}): ${errText}`,
+              error: `Ollama Cloud verification failed (${testRes.status})`,
             }),
             { status: testRes.status, headers: { ...corsHeaders, "Content-Type": "application/json" } }
           );
@@ -115,12 +123,12 @@ Deno.serve(async (req) => {
       }
 
       if (!chatRes.ok) {
-        const errText = await chatRes.text();
+        console.error("ai-proxy upstream", chatRes.status, await chatRes.text());
         return new Response(
           JSON.stringify({
             success: false,
             status: chatRes.status,
-            error: `Ollama Cloud chat failed (${chatRes.status}): ${errText}`,
+            error: `Ollama Cloud chat failed (${chatRes.status})`,
           }),
           { status: chatRes.status, headers: { ...corsHeaders, "Content-Type": "application/json" } }
         );
@@ -139,9 +147,10 @@ Deno.serve(async (req) => {
       { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (err) {
+    console.error("ai-proxy", err);
     return new Response(
-      JSON.stringify({ success: false, error: (err as Error).message || "Internal error" }),
+      JSON.stringify({ success: false, error: "Internal error" }),
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }
-});
+}));
