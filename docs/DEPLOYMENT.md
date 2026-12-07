@@ -129,6 +129,7 @@ Lets you see what a known contact did on the site: pages they read before sendin
 ## Current production state (2026-12-07)
 
 - Security fixes applied 2026-12-07: `fixes/2026-12-security.sql`; all four functions and the site redeployed; public sign-up is **off**; the one admin user has `app_metadata.role = admin`.
+- Public insert limits applied 2026-12-07 (`fixes/2026-12-public-insert-limits.sql`) and the site redeployed: length limits, site-wide caps, and visitors cannot set `id` or timestamps.
 - Project `fbeegpzrbocqgyxeqqtc`: `radar.sql`, `quote_notify.sql` and `radar_cron.sql` are applied; `radar-ingest` and `quote-notify` are deployed; Vault holds `project_url`, `radar_cron_secret`, `quote_webhook_secret`.
 - Function secrets set: `RADAR_CRON_SECRET`, `QUOTE_WEBHOOK_SECRET`, `SITE_URL`, `NOTIFY_WEBHOOK_URL` (Discord). No email provider (no `RESEND_API_KEY`), so email alerts and the visitor auto-reply are off.
 - `visitors.sql` is applied (2026-11-09): `quote_requests.visitor_id`, `crm_leads.track_token`, `visitor_links`, the `link_visitor` function and an updated `cleanup_old_page_views`; the `quote-notify` function was redeployed to link visitors. A second scheduled job, `page-views-retention-weekly` (Sundays 03:30 UTC), deletes unlinked page views older than 90 days (linked visitors: 365 days).

@@ -233,10 +233,10 @@ export const trackPageView = async (path, referrer = '') => {
     if (!sessionKey) return
 
     await supabase.from('page_views').insert({
-      path,
-      referrer: referrer || '',
+      path: path.slice(0, 300),
+      referrer: (referrer || '').slice(0, 1000),
       is_blog_post: isBlog,
-      slug,
+      slug: slug.slice(0, 200),
       session_key: sessionKey,
     })
   } catch {

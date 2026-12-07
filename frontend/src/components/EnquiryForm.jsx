@@ -148,6 +148,7 @@ export default function EnquiryForm({ onSuccess, isModal = false, prefill = null
         <input
           id={isModal ? 'modal_full_name' : 'full_name'}
           name="full_name"
+          maxLength={120}
           type="text"
           placeholder="Your name"
           required
@@ -166,6 +167,7 @@ export default function EnquiryForm({ onSuccess, isModal = false, prefill = null
         <input
           id={isModal ? 'modal_email' : 'email'}
           name="email"
+          maxLength={254}
           type="email"
           placeholder="you@company.com"
           required
@@ -263,6 +265,7 @@ export default function EnquiryForm({ onSuccess, isModal = false, prefill = null
         <input
           id={isModal ? 'modal_project_link' : 'project_link'}
           name="project_link"
+          maxLength={500}
           type="url"
           placeholder="https://"
           aria-describedby={isModal ? 'modal-link-help' : 'link-help'}
@@ -282,6 +285,7 @@ export default function EnquiryForm({ onSuccess, isModal = false, prefill = null
         <textarea
           id={isModal ? 'modal_details' : 'details'}
           name="details"
+          maxLength={5000}
           rows={5}
           required
           placeholder="What are you building, what is broken, or what should the app connect to? Include any error messages."

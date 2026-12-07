@@ -61,6 +61,8 @@ Lists (Blog, Projects, Quotes) are compact tables: one visible action per row an
 2. Instantly: a Discord alert, and a CRM lead is created (stage *Lead*, hot, follow-up tomorrow, deal value from the budget they chose).
 3. **Quote requests** shows the message; **Reply** opens your email client. The ⋯ menu has "View in CRM pipeline" (or "Convert to deal" if the automatic step hadn't run) and Delete.
 
+To stop floods, the form accepts at most 10 enquiries an hour and 30 a day across the whole site; past that, visitors are asked to try again later.
+
 No email is sent to the visitor yet (auto-reply is off, because it needs a paid email setup).
 
 ---

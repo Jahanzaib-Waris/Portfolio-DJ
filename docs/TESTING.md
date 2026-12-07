@@ -228,7 +228,7 @@ After `firebase deploy --only hosting` (see `DEPLOYMENT.md`):
 
 ## 9. Known issues, not bugs to report
 
-- **Quote form has no rate limit.** Protection is RLS validation and the lack of anonymous read
+- **Public inserts are capped site-wide** (quotes: 10 an hour, 30 a day; page views: 300 an hour, 1500 a day), so a flood can block genuine enquiries for a while. Protection otherwise is RLS validation and the lack of anonymous read
   access; add a CAPTCHA or Edge Function if spam appears.
 - **Integration keys live in `localStorage`**, so they are per-browser and must be re-entered on
   each device.

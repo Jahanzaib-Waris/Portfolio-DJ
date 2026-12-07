@@ -222,7 +222,7 @@ When an author re-opens the post in the admin panel, `parseHTMLToBlocks()` extra
 
 ### 5.2 Abuse Controls
 - **Login:** Supabase Auth's built-in rate limiting.
-- **Quote form:** no per-IP throttle; mitigated by RLS input validation and by anonymous users having no read access. (Add an Edge Function or CAPTCHA if abuse appears.)
+- **Quote form:** size limits and site-wide caps (10 an hour, 30 a day) enforced in the database; no per-visitor throttle. Page views are capped at 300 an hour and 1500 a day; extra views are dropped. (Add a CAPTCHA if abuse appears.)
 - **Analytics beacon:** client-side bot filtering and 30-second path de-duplication; table size managed via `cleanup_old_page_views`.
 
 ### 5.3 Performance & Optimization

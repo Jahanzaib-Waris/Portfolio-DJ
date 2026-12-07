@@ -401,6 +401,7 @@ export const helpTopics = [
             <li>A <B>Discord alert</B> arrives straight away with their name, email, service, budget, timeline and message.</li>
             <li>A <B>CRM lead is created automatically</B>: stage Lead, temperature hot, a follow-up for tomorrow, and a starting deal value.</li>
             <li>The request appears under <Go to="/admin/quotes">Quote requests</Go>, newest first.</li>
+            <li>To stop floods, the site takes at most 10 enquiries an hour and 30 a day. Past that, visitors are asked to try again later.</li>
           </Ol>
         ),
       },
