@@ -52,7 +52,7 @@ SQL lives in `supabase/` (`schema.sql` is the source of truth; `radar.sql`, `quo
 Claude's own memory does not travel between machines; this file and `docs/` are the source of truth. On a new machine nothing below is set up yet:
 
 1. `cd frontend && npm install`, then `cp .env.example .env` and fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (public anon key: Supabase dashboard, Project Settings, API). `.env` is git-ignored.
-1b. Personal config: `git clone <your claude-config repo> ~/Desktop/Projects/claude-config && ~/Desktop/Projects/claude-config/install.sh` (links the personal `CLAUDE.md` and skills into `~/.claude`).
+1b. Personal config: `git clone https://github.com/Jahanzaib-Waris/claude-config ~/Desktop/Projects/claude-config && ~/Desktop/Projects/claude-config/install.sh` (links the personal `CLAUDE.md` and skills into `~/.claude`).
 2. Supabase CLI: `supabase login`, then `supabase link --project-ref fbeegpzrbocqgyxeqqtc` from the repo root. Until then `--linked` commands fail. Firebase: `firebase login` (project set in `.firebaserc`). The main dev machine is already logged in to both.
 3. **Secrets are not in the repo and cannot be read back.** Function secrets (`NOTIFY_WEBHOOK_URL` Discord webhook, `RADAR_CRON_SECRET`, `QUOTE_WEBHOOK_SECRET`, `SITE_URL`) live only in Supabase. Groq/OpenAI/Ollama keys are stored per browser in `localStorage` (Settings, API Integrations) and must be re-entered on each browser. Never commit any of them.
 4. Admin sign-in is a Supabase Auth user. There is no forgot-password flow (only Settings, Account while signed in); reset a lost password in the Supabase dashboard, Authentication, Users.
