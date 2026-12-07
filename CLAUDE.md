@@ -19,6 +19,7 @@ Guidance for Claude Code (claude.ai/code) and Antigravity in this repository. Ke
 | Anything structural: layout, stack, data model, auth, data layer, theming, public pages | `docs/ARCHITECTURE.md` |
 | CRM, Client Radar, scoring, pitches, follow-ups, quote-to-lead, alerts, visitor linking | `docs/CRM-AND-RADAR.md` |
 | Feature Lab demos | `docs/PROTOTYPES.md` |
+| Policies, grants, database or Edge Functions, uploads, headers, public inserts | `docs/SECURITY.md` |
 | Setup, deploys, secrets, **current production state** | `docs/DEPLOYMENT.md` |
 | How the admin features are meant to be used | `docs/ADMIN-GUIDE.md` |
 | Requirements, block schema | `docs/SRS.md` |
@@ -50,7 +51,7 @@ supabase functions deploy <name> --project-ref fbeegpzrbocqgyxeqqtc --use-api
 supabase secrets set KEY=value --project-ref fbeegpzrbocqgyxeqqtc   # `secrets list` shows hashes only
 ```
 
-SQL lives in `supabase/` (`schema.sql` is the source of truth; `radar.sql`, `quote_notify.sql`, `radar_cron.sql`, `visitors.sql` are idempotent add-ons; `fixes/` are applied one-time repairs). Edge Functions are in `supabase/functions/` (`ai-proxy`, `apollo-proxy`, `quote-notify`, `radar-ingest`), with shared radar code in `_shared/radar/` that the browser and Deno both import.
+SQL lives in `supabase/` (`schema.sql` is the source of truth; `radar.sql`, `quote_notify.sql`, `radar_cron.sql`, `visitors.sql` are idempotent add-ons; `fixes/` are applied one-time repairs). Edge Functions are in `supabase/functions/` (`ai-proxy`, `apollo-proxy`, `quote-notify`, `radar-ingest`), with shared radar code in `_shared/radar/` that the browser and Deno both import, and request guards in `_shared/http.ts`.
 
 ## New machine / fresh clone
 
@@ -60,7 +61,7 @@ Claude's own memory does not travel between machines; this file and `docs/` are 
 1b. Personal config: `git clone https://github.com/Jahanzaib-Waris/claude-config ~/Desktop/Projects/claude-config && ~/Desktop/Projects/claude-config/install.sh` (links the personal `CLAUDE.md` and skills into `~/.claude`).
 2. Supabase CLI: `supabase login`, then `supabase link --project-ref fbeegpzrbocqgyxeqqtc` from the repo root. Until then `--linked` commands fail. Firebase: `firebase login` (project set in `.firebaserc`). The main dev machine is already logged in to both.
 3. **Secrets are not in the repo and cannot be read back.** Function secrets (`NOTIFY_WEBHOOK_URL` Discord webhook, `RADAR_CRON_SECRET`, `QUOTE_WEBHOOK_SECRET`, `SITE_URL`) live only in Supabase. Groq/OpenAI/Ollama keys are stored per browser in `localStorage` (Settings, API Integrations) and must be re-entered on each browser. Never commit any of them.
-4. Admin sign-in is a Supabase Auth user. There is no forgot-password flow (only Settings, Account while signed in); reset a lost password in the Supabase dashboard, Authentication, Users.
+4. Admin sign-in is a Supabase Auth user with `app_metadata.role = admin` (`docs/DEPLOYMENT.md` §1); public sign-up is off. There is no forgot-password flow (only Settings, Account while signed in); reset a lost password in the Supabase dashboard, Authentication, Users.
 5. What is applied and deployed in production (cron jobs, secrets set, tables dropped) is in `docs/DEPLOYMENT.md`, "Current production state". Check it before assuming anything is missing.
 
 ## Working agreements
@@ -71,6 +72,7 @@ Claude's own memory does not travel between machines; this file and `docs/` are 
 
 ## Rules that apply to most changes
 
+- **Security.** The repo is public. A signed-in user is not automatically admin, and public inserts use column-level grants: read `docs/SECURITY.md` before touching access.
 - **Privacy notice.** `pages/Privacy.jsx` must stay accurate whenever tracking, retention or data sharing changes. Visitor linking uses a random browser ID linked to a contact only through the quote form or a tracked link (`?ref=<token>`); never add fingerprinting, IP lookups or other covert identification.
 - **Help & Guide.** When a feature's behaviour or a button label changes, update the matching topic in `frontend/src/pages/admin/help/helpTopics.jsx` and `docs/ADMIN-GUIDE.md`. Write button names exactly as they appear in the UI.
 - **Admin UI is calm and data-first:** flat panels, no hover lift, no decorative emoji, text no smaller than 12px, tables for lists, row actions in `RowActionsMenu`, toasts instead of `alert()` (details in `docs/ARCHITECTURE.md` §6).

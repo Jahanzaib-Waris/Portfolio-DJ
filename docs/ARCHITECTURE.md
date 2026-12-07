@@ -15,7 +15,9 @@ Portfolio-DJ/
 ├── CLAUDE.md                entry point for AI coding sessions — read this first
 ├── README.md                setup instructions
 ├── firebase.json            Hosting config: serves frontend/dist, SPA rewrite, immutable asset caching
-├── docs/                    ARCHITECTURE (this file), SRS, DEPLOYMENT, TESTING, QUICK-TEST
+├── docs/                    ARCHITECTURE (this file), SECURITY, CRM-AND-RADAR, DEPLOYMENT, SRS, TESTING and others
+│
+├── scripts/                 backup.py, check-access.mjs
 │
 ├── supabase/
 │   ├── schema.sql           tables, indexes, RLS policies, storage bucket, RPCs, seed rows (idempotent)
@@ -23,13 +25,14 @@ Portfolio-DJ/
 │   ├── quote_notify.sql     trigger that calls quote-notify (run after deploying it; needs Vault secrets)
 │   ├── radar.sql            radar_items table + crm_leads.source_url (run once; app falls back to live fetching without it)
 │   ├── radar_cron.sql       pg_cron schedule for radar-ingest (needs Vault secrets)
-│   ├── fixes/               one-time data repair scripts
-│   ├── config.toml          edge function config (verify_jwt = true for both)
+│   ├── fixes/               one-time repair and migration scripts (already applied)
+│   ├── config.toml          edge function config (verify_jwt on for the two proxies, off for quote-notify and radar-ingest)
 │   └── functions/
 │       ├── ai-proxy/        Ollama Cloud calls (Groq, OpenAI and Ollama Local are called directly from the browser)
 │       ├── apollo-proxy/    Apollo.io contact enrichment
 │       ├── quote-notify/    Quote alerts, optional auto-reply, auto-created CRM lead (called by a DB trigger)
 │       ├── radar-ingest/    Daily server-side radar fetch → radar_items, plus digest (pg_cron or admin button)
+│       ├── _shared/http.ts  admin check, CORS allow-list, secret comparison
 │       └── _shared/radar/   text.js, scoring.js, sources.js: parsing, scoring and fetching shared by the browser and the functions
 │
 ├── frontend/                React 19 + Vite SPA
@@ -98,10 +101,10 @@ All tables have RLS enabled. "Admin" below means an `authenticated` user whose `
 | `skills` | Home page tech-stack cards | `name`, `description`, `display_order` | read | all |
 | `blog_posts` | Articles | `title`, `slug` (unique), `category`, `excerpt`, `content` (HTML), `cover_image`, `published_date`, `is_published` | read **only if** `is_published AND published_date <= CURRENT_DATE` | all (incl. drafts/future) |
 | `projects` | Case studies | `title`, `description`, `tech_stack` (CSV), `thumbnail`, `repo_url`, `live_url`, `display_order`, `is_featured` | read | all |
-| `quote_requests` | Inbound enquiries | `name`, `email`, `service`, `backend`, `budget`, `timeline`, `project_link`, `project_details` | **insert only** (non-empty name/email/details enforced in the policy) | read/update/delete |
+| `quote_requests` | Inbound enquiries | `name`, `email`, `service`, `backend`, `budget`, `timeline`, `project_link`, `project_details` | **insert only**, listed columns (non-empty and length limits, site-wide cap) | read/update/delete |
 | `site_branding` | Singleton (id = 1) | `site_name`, `logo`, `favicon` | read | all |
 | `site_theme` | Singleton (id = 1), runtime theme | 8 colour tokens, `font_display`, `font_mono`, `radius_scale`, `shadow_intensity`, `button_style`, `card_style` | read | all |
-| `page_views` | Analytics events | `path`, `referrer`, `is_blog_post`, `slug`, `session_key` | insert only | read |
+| `page_views` | Analytics events | `path`, `referrer`, `is_blog_post`, `slug`, `session_key` | insert only, listed columns (length limits, site-wide cap) | read |
 | `crm_leads` | Sales pipeline | `name`, `company`, `job_title`, `email`, `linkedin_url`, `stage`, `temperature`, `source`, `deal_value`, `tech_stack[]`, `next_follow_up`, `quote_request_id` | none | all |
 | `visitor_links` | Which browser IDs belong to which lead (optional; `supabase/visitors.sql`) | `visitor_id`, `lead_id`, `source` (`quote`/`link`) | none | all |
 | `radar_items` | Stored Client Radar posts (optional; `supabase/radar.sql`) | `source_url` (unique), `company`, `title`, `posted_at`, `score`, `fit`, `status` (`new`/`dismissed`/`imported`), `lead_id`, `first_seen_at`, `last_seen_at`, `notified_at` | none | all |
@@ -110,7 +113,7 @@ All tables have RLS enabled. "Admin" below means an `authenticated` user whose `
 Functions (RPCs):
 
 - `get_analytics_summary(days)` — totals, daily series, top pages/posts/referrers, quote trend, in one query.
-- `cleanup_old_page_views(retention_days)` — authenticated-only retention sweep (clamped to 7–365 days). Nothing in the UI calls it yet.
+- `cleanup_old_page_views(retention_days)` — retention sweep (clamped to 7–365 days), run weekly by pg_cron when `visitors.sql` is applied; from a browser it needs the admin.
 
 Storage: public-read `media` bucket (10 MB per file, images and PDF only); only the admin may upload/update/delete. `uploadMedia(file, folder)` in `api/supabase.js` returns the public URL, which is what gets stored in the `photo`, `thumbnail`, `cover_image`, `logo`, `favicon` columns.
 
@@ -127,11 +130,11 @@ CRM stage values: `lead`, `contacted`, `proposal`, `negotiation`, `closed_won`, 
 - `getBlogPosts()` omits `content` — the list only needs metadata; the body is fetched by `getBlogPost(slug)`.
 - A TTL cache (`getCached` / `setCached` / `invalidateCache`) keeps results in memory and `sessionStorage` (default 5 min). Mutations invalidate by key prefix.
 - `trackPageView` skips headless/bot user agents, de-dupes the same path within 30 s, and keys visitors with a random `__pv_session` id in `localStorage` (no IP, no cookies).
-- `cleanup_old_page_views` can trim the table, but must be invoked manually (see `DEPLOYMENT.md`).
+- `cleanup_old_page_views` trims the table weekly (see `DEPLOYMENT.md`).
 
 **Scheduled publishing.** There is no cron. Public queries filter `is_published = true AND published_date <= today`, and the same rule is enforced in RLS, so a future-dated post is invisible to anonymous readers (the API and a direct REST call alike) until its date arrives. Admins see everything.
 
-**Quote requests.** `submitQuoteRequest` sends exactly the `quote_requests` columns and does not chain `.select()` — anonymous users have INSERT but not SELECT, so the insert uses `return=minimal`. Spam resistance is the RLS validation plus the absence of read access; there is no server-side rate limit.
+**Quote requests.** `submitQuoteRequest` sends exactly the `quote_requests` columns and does not chain `.select()` — anonymous users have INSERT but not SELECT, so the insert uses `return=minimal`. Spam resistance is RLS validation, length limits and site-wide hourly and daily caps (`SECURITY.md`).
 
 **Fallbacks.** If `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` are missing, `isSupabaseConfigured` is false and `client.js` returns `null`/defaults instead of crashing; `BlogDetail` and `Solutions` additionally fall back to bundled sample posts (`src/data/fallbackBlogDetails.json`).
 
@@ -251,7 +254,7 @@ Database setup on a fresh Supabase project: run `supabase/schema.sql` in the SQL
 
 ## 10. Deployment
 
-Frontend: `npm run build` then `firebase deploy --only hosting`. Edge Functions: `supabase functions deploy <ai-proxy|apollo-proxy> --project-ref fbeegpzrbocqgyxeqqtc`. Schema changes are applied by running SQL in the Supabase SQL Editor. Full walkthrough in `docs/DEPLOYMENT.md`.
+Frontend: `npm run build` then `firebase deploy --only hosting`. Edge Functions: `supabase functions deploy <name> --project-ref fbeegpzrbocqgyxeqqtc --use-api`. Schema changes are applied by running SQL (SQL Editor or `supabase db query --linked -f`). Full walkthrough in `docs/DEPLOYMENT.md`.
 
 **Known gotcha:** Supabase free-tier projects auto-pause after about a week of inactivity, and a paused project can stop resolving in DNS — which looks exactly like a deleted project (`ENOTFOUND`). Check the dashboard for a "Paused" state before assuming the database is gone. As of 2026-11-09 the project `fbeegpzrbocqgyxeqqtc` resolves and answers REST and Auth requests.
 
@@ -259,11 +262,11 @@ Frontend: `npm run build` then `firebase deploy --only hosting`. Edge Functions:
 
 ## 11. Not built yet / deliberately deferred
 
-- **Email on quote submission** — submissions land in the inbox silently; the unread badge is the only notification.
+- **Email on quote submission** — alerts go to Discord; no email provider is configured.
 - **Forgot-password email flow** — password change is self-service while signed in.
 - **Server-side search** — admin search boxes filter only already-loaded items.
 - **Bulk actions** — no multi-select delete.
 - **Per-post link previews** — needs SSR or a prerender/proxy step.
-- **Automated tests** — there is no frontend test suite; verification is manual (`docs/TESTING.md`).
+- **Automated tests** — no frontend test suite; verification is manual (`docs/TESTING.md`). Only `scripts/check-access.mjs` and the function guard test run by command.
 - **Multiple admin roles** — there is one `admin` role (see §5).
 - **Multi-theme gallery** — `site_theme` is a singleton by design.

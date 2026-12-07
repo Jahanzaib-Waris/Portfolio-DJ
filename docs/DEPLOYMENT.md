@@ -20,7 +20,7 @@ There is no application server. The browser talks to Supabase directly with the 
 
 ## 2. Deploy the Edge Functions
 
-Two Deno functions, both with `verify_jwt = true` (see `supabase/config.toml`): `ai-proxy` and `apollo-proxy`.
+The two proxy functions, `ai-proxy` and `apollo-proxy`, have `verify_jwt = true` (see `supabase/config.toml`) and require the admin user. `quote-notify` and `radar-ingest` are set up in their own sections below.
 
 ```bash
 supabase login

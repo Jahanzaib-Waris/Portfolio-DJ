@@ -1,0 +1,35 @@
+# Security rules and traps
+
+Read before changing a table, policy, database function, Edge Function, upload or hosting header. The sign-in and access model is in `ARCHITECTURE.md` §5.
+
+**This repo is public.** Audit reports stay in `docs/audits/` (git-ignored). Never commit backups, reports or a description of an unfixed hole.
+
+## When you change the database
+
+- **New table:** enable RLS; one policy per operation (never `FOR ALL`); admin policies are `TO authenticated` and check `(SELECT public.is_admin())`. `TO authenticated` alone does not mean admin. Revoke `anon` on private tables.
+- **New column on `quote_requests` or `page_views`:** visitors have **column-level** `INSERT` grants. Add the column to the grant and to the length constraint in `schema.sql`, or the public insert fails with "permission denied".
+- **Longer form field:** change the `CHECK` constraint together with `maxLength` in `EnquiryForm.jsx` or the slices in `trackPageView`.
+- **`SECURITY DEFINER` function:** set `search_path`, and revoke from `PUBLIC, anon, authenticated` **by name** (default privileges grant the roles directly, so revoking `PUBLIC` alone does nothing).
+- **Cron calls have no JWT:** a function that pg_cron runs must refuse browser roles, not require `is_admin()`.
+- **Counting inside a trigger** on a table the caller cannot read needs `SECURITY DEFINER`, or it counts zero.
+- `schema.sql` must run before `radar.sql` and `visitors.sql` (they use `is_admin()`).
+
+## Public insert caps
+
+Quotes: 10 an hour, 30 a day. Page views: 300 an hour, 1500 a day (extra ones are dropped). They are site-wide, because there are no IP lookups and anything the caller sends can be faked, so a flood can also block real enquiries. The next step if spam appears is a CAPTCHA.
+
+## Edge Functions
+
+Shared guards are in `supabase/functions/_shared/http.ts` (`isAdmin`, `withCors`, `secretMatches`; test: `deno test supabase/functions/_shared/http_test.ts`). A new browser origin (custom domain, other dev port) must be added to the CORS list there. Return short error messages and log the detail. Webhook posts send `allowed_mentions: { parse: [] }`.
+
+## Other limits
+
+- Uploads: the `media` bucket takes 10 MB per file, images and PDF only. A new type needs the bucket's list in `schema.sql` changed.
+- Security headers are in the `**` rule of `firebase.json`. The site may frame itself; other sites may not.
+- Text that reaches a CSV export goes through `csvCell` (`utils/csv.js`) to stop spreadsheet formulas.
+
+## Checking
+
+`node scripts/check-access.mjs` after any change above (anonymous visitors only; a signed-in non-admin is not covered). Back up first with `python3 scripts/backup.py` (see `DEPLOYMENT.md`).
+
+Expected advisor warnings: `link_visitor` (public on purpose), `rls_auto_enable` (platform event trigger), and signed-in access to `get_analytics_summary` and `cleanup_old_page_views` (both check admin inside).
