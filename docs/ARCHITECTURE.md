@@ -112,7 +112,7 @@ Functions (RPCs):
 - `get_analytics_summary(days)` — totals, daily series, top pages/posts/referrers, quote trend, in one query.
 - `cleanup_old_page_views(retention_days)` — authenticated-only retention sweep (clamped to 7–365 days). Nothing in the UI calls it yet.
 
-Storage: public-read `media` bucket; only authenticated users may upload/update/delete. `uploadMedia(file, folder)` in `api/supabase.js` returns the public URL, which is what gets stored in the `photo`, `thumbnail`, `cover_image`, `logo`, `favicon` columns.
+Storage: public-read `media` bucket (10 MB per file, images and PDF only); only the admin may upload/update/delete. `uploadMedia(file, folder)` in `api/supabase.js` returns the public URL, which is what gets stored in the `photo`, `thumbnail`, `cover_image`, `logo`, `favicon` columns.
 
 CRM stage values: `lead`, `contacted`, `proposal`, `negotiation`, `closed_won`, `closed_lost`. Temperatures: `cold`, `warm`, `hot`.
 

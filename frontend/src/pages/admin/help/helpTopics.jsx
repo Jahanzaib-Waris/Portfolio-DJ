@@ -463,6 +463,7 @@ export const helpTopics = [
             <li>Build the post from blocks: text, headings, images, tables, lists, video, code, callouts, quotes, buttons, and containers that lay blocks out in rows or columns.</li>
             <li>Select a block to edit its options in the side panel. Posts reopen exactly as you left them.</li>
             <li>Choose a cover image and write a short excerpt (it appears in lists and search results).</li>
+            <li>Uploads can be images or PDF files up to 10 MB. For video, paste a link into a video block.</li>
             <li>Press <Ui>Save Draft</Ui> to keep a draft, or <Ui>Publish</Ui> to go live (the button reads <Ui>Schedule</Ui> when the publish date is in the future). <Ui>Unpublish</Ui> turns a published post back into a draft.</li>
           </Ol>
         ),

@@ -37,6 +37,11 @@ npm run lint     # Oxlint
 firebase deploy --only hosting   # from the repo root; deploys frontend/dist
 ```
 
+```bash
+python3 scripts/backup.py        # data and files to ~/portfolio-dj-backups (personal data, never commit)
+node scripts/check-access.mjs    # live check of what an anonymous visitor can do; run after policy changes
+```
+
 Supabase (run from the repo root; the project ref is `fbeegpzrbocqgyxeqqtc`, and the account also holds unrelated projects that must never be touched):
 
 ```bash

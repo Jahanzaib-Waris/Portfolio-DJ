@@ -130,6 +130,7 @@ Lets you see what a known contact did on the site: pages they read before sendin
 
 - Security fixes applied 2026-12-07: `fixes/2026-12-security.sql`; all four functions and the site redeployed; public sign-up is **off**; the one admin user has `app_metadata.role = admin`.
 - Public insert limits applied 2026-12-07 (`fixes/2026-12-public-insert-limits.sql`) and the site redeployed: length limits, site-wide caps, and visitors cannot set `id` or timestamps.
+- Upload limits applied 2026-12-07 (`fixes/2026-12-upload-limits.sql`): `media` takes 10 MB per file, images and PDF only.
 - Project `fbeegpzrbocqgyxeqqtc`: `radar.sql`, `quote_notify.sql` and `radar_cron.sql` are applied; `radar-ingest` and `quote-notify` are deployed; Vault holds `project_url`, `radar_cron_secret`, `quote_webhook_secret`.
 - Function secrets set: `RADAR_CRON_SECRET`, `QUOTE_WEBHOOK_SECRET`, `SITE_URL`, `NOTIFY_WEBHOOK_URL` (Discord). No email provider (no `RESEND_API_KEY`), so email alerts and the visitor auto-reply are off.
 - `visitors.sql` is applied (2026-11-09): `quote_requests.visitor_id`, `crm_leads.track_token`, `visitor_links`, the `link_visitor` function and an updated `cleanup_old_page_views`; the `quote-notify` function was redeployed to link visitors. A second scheduled job, `page-views-retention-weekly` (Sundays 03:30 UTC), deletes unlinked page views older than 90 days (linked visitors: 365 days).
@@ -138,6 +139,8 @@ Lets you see what a known contact did on the site: pages they read before sendin
 
 ## Notes
 
+- **Backups** are manual: `python3 scripts/backup.py` saves every public table and the `media` files to `~/portfolio-dj-backups` (the free plan has no scheduled backups). It does not include auth users, and there is no restore script: rows are JSON, files keep their storage paths. Run it before schema changes and every few weeks.
+- **Access check.** `node scripts/check-access.mjs` must pass after any policy, grant, function or hosting-header change. It covers anonymous visitors only.
 - **Hosting cache.** `firebase.json` sends `Cache-Control: no-cache` for everything (HTML, sitemap, images; browsers revalidate cheaply) and then overrides it with `public, max-age=31536000, immutable` for hashed `js|css|woff2|woff|ttf` files. Later header rules win, so keep the asset rule last. Applied 2026-12-06; before that HTML used the Firebase default `max-age=3600` and a deploy could look stale for an hour. Verify a deploy with a cache-busted request.
 
 - **Schema changes** are applied by running SQL in the Supabase SQL Editor; update `supabase/schema.sql` in the same commit so it stays the source of truth. `schema.sql` is for fresh setups: `INSERT ... ON CONFLICT DO NOTHING` seed rows never overwrite an existing row, so changed defaults (e.g. the theme fonts) do not alter a live database — change those through the admin UI.

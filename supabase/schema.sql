@@ -245,9 +245,12 @@ CREATE POLICY "Admin page views read" ON public.page_views FOR SELECT TO authent
 -- ==============================================================================
 -- STORAGE BUCKET: media
 -- ==============================================================================
-INSERT INTO storage.buckets (id, name, public)
-VALUES ('media', 'media', true)
-ON CONFLICT (id) DO UPDATE SET public = true;
+-- 10 MB per file; images and PDF only (video blocks use links, not uploads).
+INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+VALUES ('media', 'media', true, 10485760, ARRAY['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif',
+        'image/svg+xml', 'image/x-icon', 'image/vnd.microsoft.icon', 'application/pdf'])
+ON CONFLICT (id) DO UPDATE SET public = true,
+    file_size_limit = EXCLUDED.file_size_limit, allowed_mime_types = EXCLUDED.allowed_mime_types;
 
 DROP POLICY IF EXISTS "Public read storage media" ON storage.objects;
 CREATE POLICY "Public read storage media" ON storage.objects
