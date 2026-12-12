@@ -117,7 +117,7 @@ export function getEmbedVideoUrl(url, provider = 'youtube') {
       : url;
   }
   if (provider === 'vimeo') {
-    const regExp = /(?:vimeo)\.com.*(?:videos\/|video\/|channels\/|)\n?([0-9]+)/;
+    const regExp = /vimeo\.com\/(?:[a-z]+\/)*([0-9]+)/i; // the greedy old pattern kept only the last digit
     const match = url.match(regExp);
     return match && match[1] ? `https://player.vimeo.com/video/${match[1]}` : url;
   }

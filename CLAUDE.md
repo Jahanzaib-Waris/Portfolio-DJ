@@ -32,6 +32,7 @@ cd frontend
 npm run dev      # Vite dev server, http://localhost:5173/
 npm run build    # production build to frontend/dist
 npm run lint     # Oxlint
+npm test         # Vitest, pure-logic tests (docs/TESTING.md)
 ```
 
 ```bash

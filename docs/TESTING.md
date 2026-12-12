@@ -2,8 +2,18 @@
 
 For a fast 15-minute sanity pass instead of this full checklist, see `QUICK-TEST.md`.
 
-There is no automated frontend test suite; `npm run lint` and `npm run build` are the only
-automated gates. Everything else is verified by hand with this list. Tick items as you go.
+Automated gates (run all of them before a deploy):
+
+```bash
+cd frontend && npm test && npm run lint && npm run build   # Vitest: scoring, pitch, blocks, CSV, links, dates
+deno test supabase/functions/_shared/http_test.ts           # request guards, Turnstile check
+node scripts/check-access.mjs                               # live: what an anonymous visitor can do
+```
+
+The Vitest suite (`frontend/src/utils/__tests__/`) covers pure logic only: radar scoring and engagement fit,
+radar text parsing, pitch copy (no invented metrics), the blog block round trip, CSV, safe links, slugs and dates.
+It does not cover components, the admin screens, or row security as a signed-in user; those are verified by
+hand with this list. Add a test with any change to those utilities.
 
 > **Test data warning.** The dev server talks to whichever Supabase project is in
 > `frontend/.env`. If that is the production project, everything you create below is real:

@@ -184,7 +184,12 @@ export function computeOpportunityScore(item) {
   let badgeColor = 'bg-amber-500/15 border-amber-500/40 text-amber-300'
   let glowEffect = false
 
-  if (totalScore >= 85) {
+  // A stale post or an exclusive full-time role is never a good match, whatever else it scores.
+  if (isStale || engagement.fit === 'not_fit') {
+    tier = 'low'
+    tierLabel = isStale ? 'Stale Lead' : 'Not a fit'
+    badgeColor = 'bg-slate-500/15 border-slate-500/30 text-slate-400'
+  } else if (totalScore >= 85) {
     tier = 'hot'
     tierLabel = 'Top Priority'
     badgeColor = 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300 shadow-sm shadow-emerald-500/10'
@@ -194,9 +199,9 @@ export function computeOpportunityScore(item) {
     tierLabel = 'High Match'
     badgeColor = 'bg-neon-blue/20 border-neon-blue/50 text-neon-blue shadow-sm'
     glowEffect = true
-  } else if (totalScore < 50 || isStale || engagement.fit === 'not_fit') {
+  } else if (totalScore < 50) {
     tier = 'low'
-    tierLabel = isStale ? 'Stale Lead' : engagement.fit === 'not_fit' ? 'Not a fit' : 'Low Probability'
+    tierLabel = 'Low Probability'
     badgeColor = 'bg-slate-500/15 border-slate-500/30 text-slate-400'
   }
 
