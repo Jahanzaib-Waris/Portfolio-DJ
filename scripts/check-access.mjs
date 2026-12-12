@@ -72,11 +72,11 @@ for (const fn of ['get_analytics_summary', 'cleanup_old_page_views']) {
 const up = await call('/storage/v1/object/media/_access-test/anon.txt', { method: 'POST', body: {}, headers: { 'Content-Type': 'text/plain' } })
 check('cannot upload files', up.status >= 400 && /security|unauthori|not authorized|mime|policy/i.test(JSON.stringify(up.data)), show(up))
 
-for (const fn of ['ai-proxy', 'apollo-proxy', 'quote-notify', 'radar-ingest']) {
+for (const fn of ['apollo-proxy', 'quote-notify', 'radar-ingest']) {
   const r = await call(`/functions/v1/${fn}`, { method: 'POST', body: {} })
   check(`${fn} refuses anonymous calls`, r.status === 401, show(r))
 }
-for (const fn of ['ai-proxy', 'apollo-proxy', 'radar-ingest']) {
+for (const fn of ['apollo-proxy', 'radar-ingest']) {
   const r = await call(`/functions/v1/${fn}`, { method: 'OPTIONS', headers: { Origin: 'https://example.com' } })
   check(`${fn} blocks other websites`, !r.headers.get('access-control-allow-origin'), r.headers.get('access-control-allow-origin'))
 }

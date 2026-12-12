@@ -47,12 +47,13 @@ Deno.serve(withCors(async (req) => {
 
   try {
     const body = await req.json().catch(() => ({}));
-    const { apiKey, action = "enrich", domain, company, personTitles } = body;
+    const { action = "enrich", domain, company, personTitles } = body;
+    const apiKey = Deno.env.get("APOLLO_API_KEY");
 
     if (!apiKey) {
       return new Response(
-        JSON.stringify({ error: "Missing Apollo.io API key" }),
-        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        JSON.stringify({ error: "Apollo is not configured: set the APOLLO_API_KEY function secret" }),
+        { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 

@@ -20,11 +20,10 @@ There is no application server. The browser talks to Supabase directly with the 
 
 ## 2. Deploy the Edge Functions
 
-The two proxy functions, `ai-proxy` and `apollo-proxy`, have `verify_jwt = true` (see `supabase/config.toml`) and require the admin user. `quote-notify` and `radar-ingest` are set up in their own sections below.
+The proxy function `apollo-proxy` has `verify_jwt = true` (see `supabase/config.toml`) and requires the admin user. Its key is the `APOLLO_API_KEY` secret (`supabase secrets set APOLLO_API_KEY=... --project-ref <project-ref>`). `quote-notify` and `radar-ingest` are set up in their own sections below.
 
 ```bash
 supabase login
-supabase functions deploy ai-proxy     --project-ref <project-ref>
 supabase functions deploy apollo-proxy --project-ref <project-ref>
 ```
 
@@ -66,7 +65,7 @@ Live at https://jerry-dev-studio.web.app/.
 
 Sign in at `/admin/login` with the admin user from step 1.4, then fill in Profile, Skills, Projects, Blog posts, Branding and Theme. Uploads go to the `media` bucket.
 
-Open `/admin/settings/integrations` to enter AI provider and Apollo keys. They are stored in that browser's `localStorage` only, so repeat this on each device you use.
+Open `/admin/settings/integrations` and press Test Connection to check the Apollo secret. The AI engine choice is the only setting kept in that browser.
 
 ## 6. Verify end to end
 

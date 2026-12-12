@@ -20,7 +20,7 @@ This document covers:
 2. **Administrative Control Panel Layer:** Secure, Supabase-Auth-protected management dashboard managing profile attributes, project portfolios, incoming quote submissions, runtime visual theme customization, traffic analytics reporting, the **FlowBase Block Builder Engine**, and a B2B sales CRM (pipeline, prospects, Client Radar, AI cold-pitch engine, Apollo.io enrichment).
 3. **Feature Lab (interactive prototypes):** public demos of common app features (swipe cards, scripted AI chat, voice chat, map with custom pins, survey-based matching) with dummy data, shown in phone / tablet / browser frames, each leading to a pre-filled quote form (`docs/PROTOTYPES.md`). Visitor linking, tracked links and the privacy notice are described in `docs/ARCHITECTURE.md`.
 4. **FlowBase Visual Block Builder Engine:** A modular, auto-layout content builder allowing the composition of rich blog articles using Flexbox containers (Rows and Stacks) and atomic elements (text, images, headings, comparison tables, checklists, code cards, callouts, pull quotes, and video embeds) with lossless compilation into standards-compliant HTML.
-5. **Backend Layer:** Supabase — PostgreSQL 17 with Row Level Security as the authorization layer, Supabase Auth, Supabase Storage (`media` bucket), and four Deno Edge Functions (`ai-proxy`, `apollo-proxy`, `quote-notify`, `radar-ingest`). The frontend queries Supabase directly; there is no custom application server. (The legacy Django API in `backend/` is retired and not part of the system.)
+5. **Backend Layer:** Supabase — PostgreSQL 17 with Row Level Security as the authorization layer, Supabase Auth, Supabase Storage (`media` bucket), and three Deno Edge Functions (`apollo-proxy`, `quote-notify`, `radar-ingest`). The frontend queries Supabase directly; there is no custom application server. (The legacy Django API in `backend/` is retired and not part of the system.)
 
 ### 1.3 Definitions, Acronyms, and Abbreviations
 - **API:** Application Programming Interface
@@ -55,8 +55,8 @@ This document covers:
                ▼                                   ▼
 ┌─────────────────────────────────────┐  ┌───────────────────────────────┐
 │  SUPABASE                           │  │  EDGE FUNCTIONS (Deno)        │
-│  - PostgreSQL 17 + RLS policies     │  │  - ai-proxy (Ollama/Groq/     │
-│  - Auth (email + password)          │  │    OpenAI)                    │
+│  - PostgreSQL 17 + RLS policies     │  │  -                                  │
+│  - Auth (email + password)          │  │                               │
 │  - Storage: public `media` bucket   │  │  - apollo-proxy (Apollo.io)   │
 │  - RPCs: get_analytics_summary,     │  │  verify_jwt = true and caller │
 │    cleanup_old_page_views           │  │  re-checked with auth.getUser │
@@ -116,9 +116,9 @@ Supabase Auth, email + password. There is no separate user table in the app sche
 
 ### 3.10 Lead Tooling (non-database)
 - **Client Radar:** aggregates Hacker News hiring posts, RemoteOK and Jobicy; ranks each item with a rule-based 0–100 Opportunity Score (freshness decay, reachability, tech-stack match, deal-intent signals).
-- **AI Cold Pitch Engine:** Ollama Cloud, Ollama Local, Groq, OpenAI/custom, or built-in algorithmic templates; 3 angles × 3 tones.
+- **AI Cold Pitch Engine:** local Ollama or built-in algorithmic templates; 3 angles × 3 tones.
 - **Apollo.io enrichment:** decision-maker and verified-email lookup via `apollo-proxy`.
-- Provider keys are held in the admin browser's `localStorage`, never in the database or repository.
+- The Apollo key is a function secret; no provider key is stored in the browser, the database or the repository.
 
 ---
 

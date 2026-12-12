@@ -332,11 +332,11 @@ export default function LeadDetailDrawer({
     }
   }
 
-  // Handle Generate with AI (Ollama, Groq, OpenAI)
+  // Handle Generate with AI (local Ollama)
   const handleGenerateWithAI = async () => {
     const aiConfig = getAiSettings()
     if (aiConfig.provider === 'algorithmic') {
-      toast.info('Algorithmic engine active. To use Ollama or Groq, select them in Settings > API Integrations.')
+      toast.info('Algorithmic engine active. To use a local Ollama model, select it in Settings > API Integrations.')
       return
     }
 
@@ -605,7 +605,7 @@ export default function LeadDetailDrawer({
                 {copiedKey === 'inmail' ? '✓ Copied InMail' : ' Copy InMail'}
               </button>
 
-              {/* Polish with AI Button (Ollama / Groq / OpenAI) */}
+              {/* Polish with AI Button (local Ollama) */}
               <button
                 type="button"
                 onClick={handleGenerateWithAI}

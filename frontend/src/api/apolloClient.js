@@ -3,10 +3,9 @@ import { supabase } from './supabase'
 /**
  * apolloClient.js
  * Client-side integration for Apollo.io decision-maker discovery & contact enrichment.
- * Proxied via Supabase Edge Function to avoid browser CORS restrictions.
+ * Proxied via a Supabase Edge Function; the Apollo key is a function secret (APOLLO_API_KEY), never in the browser.
  */
 
-const STORAGE_KEY = 'jerry_studio_api_keys'
 const PROXY_ENDPOINT = 'https://fbeegpzrbocqgyxeqqtc.supabase.co/functions/v1/apollo-proxy'
 
 /**
@@ -37,58 +36,14 @@ export function extractDomain(input = '') {
 }
 
 /**
- * Retrieves saved API keys from browser localStorage.
- */
-export function getStoredApiKeys() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    if (!raw) return { apollo: '', openai: '', apolloStatus: 'unconfigured' }
-    return JSON.parse(raw)
-  } catch {
-    return { apollo: '', openai: '', apolloStatus: 'unconfigured' }
-  }
-}
-
-/**
- * Persists API keys to browser localStorage.
- */
-export function saveApiKeys(updates = {}) {
-  try {
-    const current = getStoredApiKeys()
-    const merged = { ...current, ...updates, updatedAt: new Date().toISOString() }
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(merged))
-    return merged
-  } catch (err) {
-    console.error('Failed to save API keys to localStorage:', err)
-    return null
-  }
-}
-
-/**
- * Quick getter for Apollo API key.
- */
-export function getApolloKey() {
-  const keys = getStoredApiKeys()
-  return (keys.apollo || '').trim()
-}
-
-/**
  * Tests connection to Apollo.io via proxy.
  */
-export async function testApolloConnection(apiKey) {
-  const key = apiKey || getApolloKey()
-  if (!key) {
-    throw new Error('Please enter an Apollo.io API key.')
-  }
-
+export async function testApolloConnection() {
   const authHeaders = await getAuthHeaders()
   const res = await fetch(PROXY_ENDPOINT, {
     method: 'POST',
     headers: authHeaders,
-    body: JSON.stringify({
-      apiKey: key,
-      action: 'test',
-    }),
+    body: JSON.stringify({ action: 'test' }),
   })
 
   const data = await res.json().catch(() => ({}))
@@ -105,14 +60,7 @@ export async function testApolloConnection(apiKey) {
  * Queries Apollo.io for top decision maker (Founder, CEO, CTO, Head of Eng)
  * matching domain or company name, returning verified contact details.
  */
-export async function enrichCompanyDecisionMaker({ domain, company, apiKey }) {
-  const key = apiKey || getApolloKey()
-  if (!key) {
-    throw new Error(
-      'Apollo API key not found. Please add your key under Admin > Settings > API Integrations.'
-    )
-  }
-
+export async function enrichCompanyDecisionMaker({ domain, company }) {
   const clean = extractDomain(domain)
   const comp = (company || '').trim()
 
@@ -125,7 +73,6 @@ export async function enrichCompanyDecisionMaker({ domain, company, apiKey }) {
     method: 'POST',
     headers: authHeaders,
     body: JSON.stringify({
-      apiKey: key,
       action: 'enrich',
       domain: clean,
       company: comp,

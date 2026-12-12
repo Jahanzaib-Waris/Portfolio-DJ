@@ -34,8 +34,8 @@ export const helpTopics = [
               <B> instant alert for every quote request</B>.
             </li>
             <li>
-              Optional: open <Go to="/admin/settings/integrations">API Integrations</Go> to add an Apollo key (finds contacts) or an AI
-              provider (polishes pitches). The built-in pitches need no keys.
+              Optional: open <Go to="/admin/settings/integrations">API Integrations</Go> to check the Apollo connection (finds contacts) or choose a
+              local AI model (polishes pitches). The built-in pitches need no keys.
             </li>
           </Ol>
         ),
@@ -53,7 +53,7 @@ export const helpTopics = [
               ['Portfolio', 'Edit Projects (case studies), Skills (the home page stack) and your Profile.'],
               ['Sales & CRM', 'Pipeline & Deals (Kanban), Lead Prospector (table of all leads), Client Radar (finds new leads).'],
               ['Quote requests', 'Read enquiries from your website form and turn them into deals.'],
-              ['Settings', 'Account (password), Branding (name, logo), Theme (colours, fonts), API Integrations (keys).'],
+              ['Settings', 'Account (password), Branding (name, logo), Theme (colours, fonts), API Integrations (Apollo check, AI engine).'],
               ['Help & Guide', 'This section.'],
             ]}
           />
@@ -242,8 +242,8 @@ export const helpTopics = [
               <li>It contains <B>no invented results</B> (no metrics, timelines or client counts). Keep it that way when you edit.</li>
             </Ul>
             <Note kind="info">
-              <Ui>Polish with AI</Ui> rewrites the draft with the AI provider you chose in API Integrations. The built-in pitch needs no key,
-              and keys you enter are stored in <B>this browser only</B>, so add them again on another device.
+              <Ui>Polish with AI</Ui> rewrites the draft with the local Ollama model you chose in API Integrations (it works only on the computer that runs it).
+              The built-in pitch needs no key.
             </Note>
           </>
         ),
@@ -289,7 +289,7 @@ export const helpTopics = [
           <>
             <P>
               <Ui>Find Decision-Maker</Ui> (in the drawer) and <Ui>Find Founder (Apollo)</Ui> (on radar cards) search Apollo for a founder or engineering
-              lead at the company and fill in the name, email and LinkedIn. Add your Apollo key under <Go to="/admin/settings/integrations">API Integrations</Go> first.
+              lead at the company and fill in the name, email and LinkedIn. The Apollo key is stored on the server; use <Ui>Test Connection</Ui> under <Go to="/admin/settings/integrations">API Integrations</Go> to check it.
             </P>
             <Note kind="warn">Each lookup can use an Apollo credit (the free plan has about 100 a month). Use it on leads you intend to contact, and check that the company it found is the right one.</Note>
           </>
@@ -748,8 +748,8 @@ export const helpTopics = [
       },
       {
         id: 'keys',
-        heading: 'AI or Apollo stopped working on another device',
-        body: <P>Keys are saved in the browser you entered them in. Open <Go to="/admin/settings/integrations">API Integrations</Go> on the new device and add them again.</P>,
+        heading: 'Apollo lookups fail',
+        body: <P>Open <Go to="/admin/settings/integrations">API Integrations</Go> and press <Ui>Test Connection</Ui>. If it says Apollo is not configured, the server key is missing or wrong; it is set with <B>supabase secrets set APOLLO_API_KEY</B>, not in the browser.</P>,
       },
     ],
   },

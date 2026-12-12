@@ -29,7 +29,7 @@ Sign in at https://jerry-dev-studio.web.app/admin/login with the admin user crea
 | **Sales & CRM → Lead Prospector** | Table of every lead; search, filter, CSV export. |
 | **Sales & CRM → Client Radar** | Finds new leads for you (section 3). |
 | **Quote requests** | Messages from your site's quote form (section 4). |
-| **Settings** | Account (password), Branding (name, logo, favicon), Theme (colours, fonts), API Integrations (AI providers, Apollo). |
+| **Settings** | Account (password), Branding (name, logo, favicon), Theme (colours, fonts), API Integrations (Apollo check, AI engine). |
 
 Lists (Blog, Projects, Quotes) are compact tables: one visible action per row and a **⋯** menu for the rest.
 
@@ -88,7 +88,7 @@ A visitor's browser has a random ID. It is tied to a person only when they send 
 
 - **Never claim results you can't show.** The built-in pitches deliberately contain no invented numbers or timelines. If you add some, keep them true.
 - **One-to-one outreach only.** Don't mass-send. Honor "stop" requests straight away; keep a note on the lead. Rules differ by country (US, EU/UK, Canada).
-- **Apollo credits and AI keys:** keys you enter under API Integrations are saved in *this browser only*, so repeat them on other devices.
+- **Apollo credits:** the Apollo key is a server secret (`APOLLO_API_KEY`), so it works on every device; **Test Connection** under API Integrations checks it. The only browser setting is the AI engine (built-in formulas or a local Ollama model).
 - **Costs:** everything in use is free. Don't add paid email, Reddit API or automation tools without a decision.
 
 ---
@@ -107,4 +107,4 @@ A visitor's browser has a random ID. It is tied to a person only when they send 
 
 ## 8. Not built yet
 
-Outcome reports (source → reply → call → won) and lost-reason tracking; do-not-contact flag and suppression list; weighted pipeline forecast and drag-and-drop Kanban; smarter Apollo title ranking and credit caching; routing Groq/OpenAI keys through the server; email alerts (needs a paid or domain-based setup).
+Outcome reports (source → reply → call → won) and lost-reason tracking; do-not-contact flag and suppression list; weighted pipeline forecast and drag-and-drop Kanban; smarter Apollo title ranking and credit caching; email alerts (needs a paid or domain-based setup).

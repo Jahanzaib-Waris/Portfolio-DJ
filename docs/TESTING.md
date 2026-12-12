@@ -194,7 +194,7 @@ curl -s "$URL/rest/v1/crm_leads?select=*"       -H "apikey: $KEY"   # [] or perm
 curl -s "$URL/rest/v1/page_views?select=*"      -H "apikey: $KEY"   # [] or permission error
 curl -s "$URL/rest/v1/blog_posts?select=slug,is_published,published_date" -H "apikey: $KEY"  # published, non-future only
 curl -s -X POST "$URL/rest/v1/projects" -H "apikey: $KEY" -H "Content-Type: application/json" -d '{"title":"x"}'  # must be rejected
-curl -s -X POST "$URL/functions/v1/ai-proxy" -H "apikey: $KEY" -d '{}'  # 401, not a result
+curl -s -X POST "$URL/functions/v1/apollo-proxy" -H "apikey: $KEY" -d '{}'  # 401, not a result
 ```
 
 - [ ] All of the above behave as stated
@@ -230,8 +230,7 @@ After `firebase deploy --only hosting` (see `DEPLOYMENT.md`):
 
 - **Public inserts are capped site-wide** (quotes: 10 an hour, 30 a day; page views: 300 an hour, 1500 a day), so a flood can block genuine enquiries for a while. Protection otherwise is RLS validation and the lack of anonymous read
   access; add a CAPTCHA or Edge Function if spam appears.
-- **Integration keys live in `localStorage`**, so they are per-browser and must be re-entered on
-  each device.
+- **The Apollo key is a function secret** (`APOLLO_API_KEY`); only the AI engine choice is per-browser.
 - **Admin means `app_metadata.role = admin`.** Keep public sign-ups disabled as well.
 - **`sitemap.xml` and `feed.xml` are generated at build time** (`npm run build`); a post published after the last deploy is missing until the next one. Check that every published post appears in both and that nothing future-dated or unpublished does.
 - **Link-preview bots** (Slack, X, Facebook) see only the static `index.html` tags, not per-post

@@ -26,7 +26,7 @@ docs/         Architecture, SRS, deployment, testing, admin guide, prototypes gu
 - **Mobile-Responsive Architecture (320px–430px):** Full viewport optimization down to iPhone SE / small Androids across all public views, modals, and the complete admin control panel.
 - **B2B Sales CRM & Pipeline:** Interactive Kanban pipeline, Sales Navigator-style prospect directory with CSV export, and Salesforce-style deal inspector drawer.
 - **Client Radar:** Daily server-side lead discovery (Hacker News, Jobicy, RemoteOK) stored in Supabase with shared dismiss/import status, a Discord digest of new leads, an engagement-fit filter that hides full-time roles, a rule-based 0-100 Opportunity Score, an App Store "rescue" scanner, and one-click search links for Upwork, Contra, Wellfound, Reddit and the FlutterFlow forum.
-- **Apollo.io Lead Enrichment & Pitch Engine:** Edge Function proxied contact discovery and pitch generation (Ollama Cloud/Local, Groq, OpenAI, or built-in templates that reference the actual post and make no invented claims) across 3 angles and 3 tones, with an automatic follow-up cadence (+3/+7/+14 days).
+- **Apollo.io Lead Enrichment & Pitch Engine:** Edge Function proxied contact discovery and pitch generation (local Ollama, or built-in templates that reference the actual post and make no invented claims) across 3 angles and 3 tones, with an automatic follow-up cadence (+3/+7/+14 days).
 - **Supabase Quota & Performance Optimizations:** 90% egress reduction on blog queries, client-side TTL memory/sessionStorage caching layer, bot spam filters, and automated PostgreSQL retention cleanup RPC.
 - **Feature Lab (`/prototypes`):** five interactive, dummy-data prototypes (swipe cards, scripted AI chat, voice chat, map with custom pins, survey-based matching) shown in switchable phone / tablet / browser frames with a pastel app style, each ending in a quote form pre-filled with the feature the visitor tried. Registry-driven, so adding one is a small change (`docs/PROTOTYPES.md`).
 - **Visitor linking & privacy:** a random browser ID is tied to a contact only via the quote form or a tracked link in a pitch; visit history shows in the lead drawer and quote inbox. Opt-out and Do Not Track are honoured, and `/privacy` explains it.
@@ -71,7 +71,7 @@ Database migrations, schema definitions, and blog migration scripts are maintain
 - `supabase/schema.sql`: Full database schema, indexes, RLS policies, and analytics RPCs.
 - `supabase/seed_scheduled_blogs.sql`: Editorial calendar and technical guide seed migration.
 - `supabase/radar.sql`, `quote_notify.sql`, `radar_cron.sql`, `visitors.sql`: Client Radar storage, quote trigger, daily schedule, and visitor linking with weekly cleanup (see `docs/DEPLOYMENT.md` §7-9).
-- `supabase/functions/`: Edge Functions `ai-proxy`, `apollo-proxy`, `quote-notify`, `radar-ingest`, plus shared radar code in `_shared/radar/`.
+- `supabase/functions/`: Edge Functions `apollo-proxy`, `quote-notify`, `radar-ingest`, plus shared radar code in `_shared/radar/`.
 - `supabase/fixes/`: one-time data repairs that have been applied.
 
 ---

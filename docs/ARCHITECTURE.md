@@ -28,7 +28,6 @@ Portfolio-DJ/
 │   ├── fixes/               one-time repair and migration scripts (already applied)
 │   ├── config.toml          edge function config (verify_jwt on for the two proxies, off for quote-notify and radar-ingest)
 │   └── functions/
-│       ├── ai-proxy/        Ollama Cloud calls (Groq, OpenAI and Ollama Local are called directly from the browser)
 │       ├── apollo-proxy/    Apollo.io contact enrichment
 │       ├── quote-notify/    Quote alerts, optional auto-reply, auto-created CRM lead (called by a DB trigger)
 │       ├── radar-ingest/    Daily server-side radar fetch → radar_items, plus digest (pg_cron or admin button)
@@ -44,7 +43,7 @@ Portfolio-DJ/
 │       ├── api/
 │       │   ├── supabase.js      client + uploadMedia() to the `media` bucket
 │       │   ├── client.js        every data call (the contract the UI codes against) + TTL cache
-│       │   ├── aiClient.js      pitch generation, multi-provider, settings in localStorage
+│       │   ├── aiClient.js      pitch generation (local Ollama or built-in), engine settings in localStorage
 │       │   ├── apolloClient.js  enrichment via apollo-proxy
 │       │   ├── radarClient.js   Hacker News / RemoteOK / Jobicy fetchers
 │       │   └── radarScoring.js  0–100 opportunity score + freshness decay
@@ -145,8 +144,8 @@ CRM stage values: `lead`, `contacted`, `proposal`, `negotiation`, `closed_won`, 
 - **The real enforcement is RLS**, not the guard. Hiding a route is UX; the policies in §3 are what stop a caller from writing or reading private rows. Admin policies are one per operation, `TO authenticated`, and check `public.is_admin()`; storage writes on `media` do the same.
 - **Admin role:** set server-side in `auth.users.raw_app_meta_data` (`{"role":"admin"}`); the user signs out and in so the token carries it. Without it the admin screens are empty and the functions answer 401. Keep public sign-ups disabled.
 - **Login throttling** is Supabase Auth's built-in rate limiting.
-- **Edge Functions** `ai-proxy` and `apollo-proxy` are deployed with `verify_jwt = true` *and* require an admin user (`getUser()` plus `isAdmin`), as does a browser call to `radar-ingest`. CORS allows only the site and `localhost:5173`; guards live in `supabase/functions/_shared/http.ts`. They take third-party API keys in the request body, so they must never be callable anonymously.
-- **Third-party keys** (Ollama, Groq, OpenAI, Apollo) are entered in `/admin/settings/integrations` and stored in the admin's **browser `localStorage`** — they never reach the database or git. The trade-off is that they are per-browser and readable by any script on the page; acceptable for a single-admin tool, not for multi-user.
+- **Edge Functions** `apollo-proxy` is deployed with `verify_jwt = true` *and* require an admin user (`getUser()` plus `isAdmin`), as does a browser call to `radar-ingest`. CORS allows only the site and `localhost:5173`; guards live in `supabase/functions/_shared/http.ts`. `apollo-proxy` reads the Apollo key from the `APOLLO_API_KEY` secret, so it must never be callable anonymously.
+- **Third-party keys:** the Apollo key is a function secret (`APOLLO_API_KEY`). No provider key is stored in the browser; the cloud AI providers were removed for that reason. Only the AI engine choice and a local Ollama URL and model are kept in `localStorage`.
 - **Content safety:** post HTML is sanitized with DOMPurify before rendering (`RichTextContent`).
 
 ---
