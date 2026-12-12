@@ -6,7 +6,7 @@ Read before changing a table, policy, database function, Edge Function, upload o
 
 ## When you change the database
 
-- **New table:** enable RLS; one policy per operation (never `FOR ALL`); admin policies are `TO authenticated` and check `(SELECT public.is_admin())`. `TO authenticated` alone does not mean admin. Revoke `anon` on private tables.
+- **New table:** enable RLS; one policy per operation (never `FOR ALL`); admin policies are `TO authenticated` and check `(SELECT public.is_admin())`. `TO authenticated` alone does not mean admin. Revoke `anon` on private tables. New tables no longer give `anon` any rights by default (`ALTER DEFAULT PRIVILEGES`), so a public table needs an explicit `GRANT SELECT ... TO anon`.
 - **New column on `quote_requests` or `page_views`:** visitors have **column-level** `INSERT` grants. Add the column to the grant and to the length constraint in `schema.sql`, or the public insert fails with "permission denied".
 - **Longer form field:** change the `CHECK` constraint together with `maxLength` in `EnquiryForm.jsx` or the slices in `trackPageView`.
 - **`SECURITY DEFINER` function:** set `search_path`, and revoke from `PUBLIC, anon, authenticated` **by name** (default privileges grant the roles directly, so revoking `PUBLIC` alone does nothing).
@@ -26,6 +26,8 @@ Shared guards are in `supabase/functions/_shared/http.ts` (`isAdmin`, `withCors`
 
 - Uploads: the `media` bucket takes 10 MB per file, images and PDF only. A new type needs the bucket's list in `schema.sql` changed.
 - Security headers are in the `**` rule of `firebase.json`. The site may frame itself; other sites may not.
+- The `media` bucket has no public `SELECT` policy: files load by URL, and such a policy would let anyone list every file name. Only admins can read through the API.
+- Links built from stored or scraped data go through `safeUrl` (`utils/safeUrl.js`, http and https only); `quote_requests` also rejects `javascript:`, `data:` and `vbscript:` links.
 - Text that reaches a CSV export goes through `csvCell` (`utils/csv.js`) to stop spreadsheet formulas.
 
 ## Checking

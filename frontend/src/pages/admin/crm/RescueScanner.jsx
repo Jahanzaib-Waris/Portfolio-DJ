@@ -4,6 +4,7 @@ import { useToast } from '../../../components/admin/toastStore'
 import { inputClass } from '../../../components/admin/formStyles'
 import { Skeleton } from '../../../components/Skeleton'
 import StatusPanel from '../../../components/StatusPanel'
+import { safeUrl } from '../../../utils/safeUrl'
 
 const EXAMPLE_TERMS = ['habit tracker', 'expense tracker', 'fitness planner', 'language learning', 'invoice maker']
 
@@ -140,7 +141,7 @@ export default function RescueScanner({ items, setItems, importedMap, importingI
                       <>
                         {' '}
                         &middot;{' '}
-                        <a href={item.website} target="_blank" rel="noreferrer" className="text-neon-blue hover:underline">
+                        <a href={safeUrl(item.website) || undefined} target="_blank" rel="noreferrer" className="text-neon-blue hover:underline">
                           website
                         </a>
                       </>
@@ -153,7 +154,7 @@ export default function RescueScanner({ items, setItems, importedMap, importingI
                     {item.rescue.score} pts
                   </span>
                   <div className="flex items-center gap-2 text-xs">
-                    <a href={item.url} target="_blank" rel="noreferrer" className="text-slate-400 hover:text-white">
+                    <a href={safeUrl(item.url) || undefined} target="_blank" rel="noreferrer" className="text-slate-400 hover:text-white">
                       App Store
                     </a>
                     {isImported ? (

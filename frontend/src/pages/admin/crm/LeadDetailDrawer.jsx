@@ -19,6 +19,7 @@ import VisitHistory from '../../../components/admin/VisitHistory'
 import { buildPitch, portfolioUrlFor, SITE_URL } from '../../../utils/pitch'
 import { planAfterActivity, OUTREACH_TYPES } from './crmCadence'
 import { SOURCES, STAGES, TEMPERATURES } from './crmConstants'
+import { safeUrl } from '../../../utils/safeUrl'
 
 const ACTIVITY_TYPES = [
   { key: 'note', label: 'Note', icon: '' },
@@ -648,7 +649,7 @@ export default function LeadDetailDrawer({
               {/* LinkedIn InMail / Profile */}
               {formData.linkedin_url ? (
                 <a
-                  href={formData.linkedin_url}
+                  href={safeUrl(formData.linkedin_url) || undefined}
                   target="_blank"
                   rel="noreferrer"
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0A66C2]/15 border border-[#0A66C2]/50 text-[#70B5F9] hover:bg-[#0A66C2]/25 transition-colors"
@@ -674,7 +675,7 @@ export default function LeadDetailDrawer({
               {/* Source Post Launcher (e.g. Hacker News / Remote Gig) */}
               {originalPostUrl && (
                 <a
-                  href={originalPostUrl}
+                  href={safeUrl(originalPostUrl) || undefined}
                   target="_blank"
                   rel="noreferrer"
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#FF6600]/15 border border-[#FF6600]/50 text-[#FFA366] hover:bg-[#FF6600]/25 transition-colors"

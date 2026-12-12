@@ -252,9 +252,11 @@ VALUES ('media', 'media', true, 10485760, ARRAY['image/jpeg', 'image/png', 'imag
 ON CONFLICT (id) DO UPDATE SET public = true,
     file_size_limit = EXCLUDED.file_size_limit, allowed_mime_types = EXCLUDED.allowed_mime_types;
 
+-- No public SELECT policy: public bucket files load by URL, and a policy would also allow listing names.
 DROP POLICY IF EXISTS "Public read storage media" ON storage.objects;
-CREATE POLICY "Public read storage media" ON storage.objects
-    FOR SELECT USING (bucket_id = 'media');
+DROP POLICY IF EXISTS "Admin read storage media" ON storage.objects;
+CREATE POLICY "Admin read storage media" ON storage.objects
+    FOR SELECT TO authenticated USING (bucket_id = 'media' AND (SELECT public.is_admin()));
 
 DROP POLICY IF EXISTS "Admin upload storage media" ON storage.objects;
 CREATE POLICY "Admin upload storage media" ON storage.objects
@@ -572,6 +574,11 @@ CREATE POLICY "Admin crm_activities delete" ON public.crm_activities FOR DELETE 
 REVOKE TRUNCATE ON ALL TABLES IN SCHEMA public FROM anon, authenticated;
 ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public REVOKE TRUNCATE ON TABLES FROM anon, authenticated;
 REVOKE ALL ON public.crm_leads, public.crm_activities FROM anon;
+-- Visitors keep only what the public paths use (the form tables get their INSERT grants below).
+REVOKE INSERT, UPDATE, DELETE, REFERENCES, TRIGGER ON public.profiles, public.skills, public.blog_posts, public.projects,
+    public.site_branding, public.site_theme FROM anon;
+REVOKE SELECT, UPDATE, DELETE, REFERENCES, TRIGGER ON public.quote_requests, public.page_views FROM anon;
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public REVOKE ALL ON TABLES FROM anon;
 
 -- ==============================================================================
 -- LIMITS ON PUBLIC INSERTS (quote form and page-view beacon)
@@ -600,6 +607,11 @@ REVOKE INSERT ON public.quote_requests, public.page_views FROM anon, authenticat
 GRANT INSERT (name, email, service, backend, budget, timeline, project_link, project_details, visitor_id)
     ON public.quote_requests TO anon, authenticated;
 GRANT INSERT (path, referrer, is_blog_post, slug, session_key) ON public.page_views TO anon, authenticated;
+
+-- No script-type links (rendered as href in the admin inbox).
+ALTER TABLE public.quote_requests DROP CONSTRAINT IF EXISTS quote_requests_link_scheme;
+ALTER TABLE public.quote_requests ADD CONSTRAINT quote_requests_link_scheme
+    CHECK (project_link !~* '^\s*(javascript|data|vbscript):') NOT VALID;
 
 -- SECURITY DEFINER: anon cannot read these tables, so an invoker function would count 0.
 CREATE OR REPLACE FUNCTION public.cap_public_inserts()

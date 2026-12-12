@@ -27,6 +27,7 @@ import StatusPanel from '../../../components/StatusPanel'
 import SystemButton from '../../../components/SystemButton'
 import LeadDetailDrawer from './LeadDetailDrawer'
 import RescueScanner from './RescueScanner'
+import { safeUrl } from '../../../utils/safeUrl'
 
 const TABS = [
   { key: 'hn', label: 'Hacker News Founders', desc: 'Direct startup founder hiring posts with verified contact emails' },
@@ -916,7 +917,7 @@ export default function ClientRadar() {
                           <span>Verified: <strong className="text-white">{item.decisionMaker}</strong></span>
                           {item.linkedin && (
                             <a
-                              href={item.linkedin}
+                              href={safeUrl(item.linkedin) || undefined}
                               target="_blank"
                               rel="noreferrer"
                               className="text-[#70B5F9] hover:underline"
@@ -931,7 +932,7 @@ export default function ClientRadar() {
                     {/* Bottom Action Bar */}
                     <div className="mt-5 pt-3.5 border-t border-panel-edge flex items-center justify-between gap-2">
                       <a
-                        href={item.url}
+                        href={safeUrl(item.url) || undefined}
                         target="_blank"
                         rel="noreferrer"
                         className="text-xs font-medium text-slate-400 hover:text-white transition-colors flex items-center gap-1"
@@ -1182,7 +1183,7 @@ export default function ClientRadar() {
                           <span>Verified: <strong className="text-white">{item.decisionMaker}</strong></span>
                           {item.linkedin && (
                             <a
-                              href={item.linkedin}
+                              href={safeUrl(item.linkedin) || undefined}
                               target="_blank"
                               rel="noreferrer"
                               className="text-[#70B5F9] hover:underline"
@@ -1196,7 +1197,7 @@ export default function ClientRadar() {
 
                     <div className="mt-5 pt-3.5 border-t border-panel-edge flex items-center justify-between gap-2">
                       <a
-                        href={item.applyUrl || item.url}
+                        href={safeUrl(item.applyUrl || item.url) || undefined}
                         target="_blank"
                         rel="noreferrer"
                         className="text-xs font-medium text-slate-400 hover:text-white transition-colors flex items-center gap-1"
@@ -1286,7 +1287,7 @@ export default function ClientRadar() {
 
                 <div className="mt-5 pt-3.5 border-t border-panel-edge">
                   <a
-                    href={scanner.url}
+                    href={safeUrl(scanner.url) || undefined}
                     target="_blank"
                     rel="noreferrer"
                     className="flex w-full items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-neon-blue/15 border border-neon-blue/30 text-neon-blue hover:bg-neon-blue/25 text-xs font-semibold transition-all"

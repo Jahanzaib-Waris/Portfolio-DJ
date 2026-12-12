@@ -11,6 +11,7 @@ import StatusPanel from '../../components/StatusPanel'
 import SystemButton from '../../components/SystemButton'
 import { Skeleton } from '../../components/Skeleton'
 import usePaginatedList from '../../hooks/usePaginatedList'
+import { safeUrl } from '../../utils/safeUrl'
 
 const formatDate = (value) => {
   if (!value) return ''
@@ -241,7 +242,7 @@ export default function QuoteInbox() {
                               <p className="break-all text-xs text-slate-400">
                                 Link:{' '}
                                 <a
-                                  href={quote.project_link}
+                                  href={safeUrl(quote.project_link) || undefined}
                                   target="_blank"
                                   rel="noreferrer"
                                   className="break-all text-neon-blue hover:underline"

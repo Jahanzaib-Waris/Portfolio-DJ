@@ -8,6 +8,7 @@ import { SOURCES, STAGES, TEMPERATURES } from './crmConstants'
 import LeadDetailDrawer from './LeadDetailDrawer'
 import { localDateStr } from '../../../utils/dates'
 import { csvCell } from '../../../utils/csv'
+import { safeUrl } from '../../../utils/safeUrl'
 
 export default function CrmProspects() {
   const toast = useToast()
@@ -331,7 +332,7 @@ export default function CrmProspects() {
                             {lead.company && <span>{lead.company}</span>}
                             {lead.linkedin_url && (
                               <a
-                                href={lead.linkedin_url}
+                                href={safeUrl(lead.linkedin_url) || undefined}
                                 target="_blank"
                                 rel="noreferrer"
                                 onClick={(e) => e.stopPropagation()}
@@ -343,7 +344,7 @@ export default function CrmProspects() {
                             )}
                             {lead.company_website && (
                               <a
-                                href={lead.company_website.startsWith('http') ? lead.company_website : `https://${lead.company_website}`}
+                                href={safeUrl(lead.company_website) || undefined}
                                 target="_blank"
                                 rel="noreferrer"
                                 onClick={(e) => e.stopPropagation()}
@@ -416,7 +417,7 @@ export default function CrmProspects() {
                         )}
                         {lead.linkedin_url && (
                           <a
-                            href={lead.linkedin_url}
+                            href={safeUrl(lead.linkedin_url) || undefined}
                             target="_blank"
                             rel="noreferrer"
                             className="p-1.5 rounded bg-[#0A66C2]/20 border border-[#0A66C2]/40 text-[#70B5F9] hover:bg-[#0A66C2]/30 transition-colors"
