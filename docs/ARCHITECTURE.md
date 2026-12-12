@@ -29,6 +29,7 @@ Portfolio-DJ/
 │   ├── config.toml          edge function config (verify_jwt on for the two proxies, off for quote-notify and radar-ingest)
 │   └── functions/
 │       ├── apollo-proxy/    Apollo.io contact enrichment
+│       ├── quote-submit/    quote form inserts after a Turnstile check
 │       ├── quote-notify/    Quote alerts, optional auto-reply, auto-created CRM lead (called by a DB trigger)
 │       ├── radar-ingest/    Daily server-side radar fetch → radar_items, plus digest (pg_cron or admin button)
 │       ├── _shared/http.ts  admin check, CORS allow-list, secret comparison

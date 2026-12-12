@@ -1,5 +1,7 @@
-import { useState, useRef } from 'react'
+import { useState, useRef, useCallback } from 'react'
 import { submitQuoteRequest } from '../api/client'
+import TurnstileWidget from './TurnstileWidget'
+import { turnstileSiteKey } from '../utils/turnstile'
 
 const initialForm = {
   full_name: '',
@@ -18,6 +20,9 @@ export default function EnquiryForm({ onSuccess, isModal = false, prefill = null
   const [errors, setErrors] = useState({})
   const [status, setStatus] = useState('idle')
   const [globalError, setGlobalError] = useState(null)
+  const [token, setToken] = useState('')
+  const [checkRound, setCheckRound] = useState(0)
+  const onToken = useCallback((t) => setToken(t), [])
   const successRef = useRef(null)
 
   const handleChange = (e) => {
@@ -66,6 +71,11 @@ export default function EnquiryForm({ onSuccess, isModal = false, prefill = null
       return
     }
 
+    if (turnstileSiteKey && !token) {
+      setGlobalError('Please complete the check above the send button.')
+      return
+    }
+
     setStatus('submitting')
     setGlobalError(null)
 
@@ -79,7 +89,7 @@ export default function EnquiryForm({ onSuccess, isModal = false, prefill = null
         timeline: form.timeline,
         project_link: form.project_link.trim(),
         project_details: form.details.trim(),
-      })
+      }, token)
 
       setStatus('success')
       setForm(initialForm)
@@ -91,6 +101,8 @@ export default function EnquiryForm({ onSuccess, isModal = false, prefill = null
       }, 50)
     } catch (err) {
       setStatus('idle')
+      setToken('')
+      setCheckRound((n) => n + 1)
       if (err.response?.data) {
         const serverErrors = err.response.data
         const mapped = {}
@@ -306,6 +318,8 @@ export default function EnquiryForm({ onSuccess, isModal = false, prefill = null
         value={form.company_website}
         onChange={handleChange}
       />
+
+      <TurnstileWidget onToken={onToken} resetKey={checkRound} />
 
       {globalError && <p className="fb-error mb-4">{globalError}</p>}
 

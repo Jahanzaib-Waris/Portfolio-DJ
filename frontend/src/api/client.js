@@ -380,34 +380,34 @@ export const getProjects = async (params = {}) => {
   return result
 }
 
-export const submitQuoteRequest = async (payload) => {
+export const submitQuoteRequest = async (payload, token = '') => {
   if (!isSupabaseConfigured) return { status: 'mocked' }
 
-  // Clean and map payload strictly to existing quote_requests table columns
-  const cleanPayload = {
-    name: (payload.name || payload.full_name || '').trim(),
-    email: (payload.email || '').trim(),
-    service: payload.service || '',
-    backend: payload.backend || '',
-    budget: payload.budget || '',
-    timeline: payload.timeline || '',
-    project_link: (payload.project_link || '').trim(),
-    project_details: (payload.project_details || payload.details || '').trim(),
-  }
-
-  // Do not chain .select() because unauthenticated public visitors do not have SELECT permissions on quote_requests
+  // Rows are inserted by the quote-submit function after a Turnstile check; browsers cannot insert directly.
   // The visitor ID lets me see which pages the sender viewed before contacting me (see /privacy).
   const visitorId = getVisitorId()
-  let result = await supabase
-    .from('quote_requests')
-    .insert([visitorId ? { ...cleanPayload, visitor_id: visitorId } : cleanPayload])
-
-  // Database not yet migrated (supabase/visitors.sql): send the quote without the ID.
-  if (result.error && visitorId && /visitor_id/i.test(result.error.message || '')) {
-    result = await supabase.from('quote_requests').insert([cleanPayload])
-  }
-
-  if (result.error) throw result.error
+  const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/quote-submit`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      apikey: import.meta.env.VITE_SUPABASE_ANON_KEY,
+      Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
+    },
+    body: JSON.stringify({
+      name: (payload.name || payload.full_name || '').trim(),
+      email: (payload.email || '').trim(),
+      service: payload.service || '',
+      backend: payload.backend || '',
+      budget: payload.budget || '',
+      timeline: payload.timeline || '',
+      project_link: (payload.project_link || '').trim(),
+      project_details: (payload.project_details || payload.details || '').trim(),
+      visitor_id: visitorId || undefined,
+      token,
+    }),
+  })
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(data.error || 'Something went wrong. Please try again.')
   return { success: true }
 }
 

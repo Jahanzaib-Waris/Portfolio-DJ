@@ -3,7 +3,7 @@ import { Link, useOutletContext } from 'react-router-dom'
 import useDocumentMeta from '../hooks/useDocumentMeta'
 import { isDoNotTrack, isOptedOut, setTrackingOptOut } from '../utils/visitor'
 
-const UPDATED = '7 December 2026'
+const UPDATED = '12 December 2026'
 
 export default function Privacy() {
   useDocumentMeta({
@@ -43,12 +43,18 @@ export default function Privacy() {
             <li>
               <strong className="text-white">Page views.</strong> Which page you opened, when, and the website you came from.
               Each browser gets a random ID, stored in your browser&rsquo;s local storage, so repeat visits can be counted. The
-              ID is not your name or email, and the site uses no advertising or third-party tracking tools.
+              ID is not your name or email, and the site uses no advertising or tracking tools (the quote form&rsquo;s spam check is explained below).
             </li>
             <li>
               <strong className="text-white">The quote form.</strong> If you send a project enquiry, I keep what you type
               (name, email, project details, budget, timeline). I also keep your browser ID with it, so I can see which pages you
               looked at before contacting me and reply with that context.
+            </li>
+            <li>
+              <strong className="text-white">Spam check.</strong> The quote form uses Cloudflare Turnstile to tell people from
+              scripts. Its script loads from Cloudflare only when the form is on screen, and Cloudflare sees your IP address and
+              browser details to make that decision, under its own privacy policy. I receive only a pass or fail, and I send
+              Cloudflare nothing about you.
             </li>
             <li>
               <strong className="text-white">Links in my emails.</strong> A link in an email I send you can contain a private

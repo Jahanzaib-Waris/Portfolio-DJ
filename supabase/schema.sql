@@ -604,8 +604,8 @@ ALTER TABLE public.page_views ADD CONSTRAINT page_views_lengths CHECK (
 -- Callers may not choose id or the timestamp: a chosen id blocks later inserts, an old
 -- timestamp slips past the caps.
 REVOKE INSERT ON public.quote_requests, public.page_views FROM anon, authenticated;
-GRANT INSERT (name, email, service, backend, budget, timeline, project_link, project_details, visitor_id)
-    ON public.quote_requests TO anon, authenticated;
+-- quote_requests: no direct inserts. Rows come from the quote-submit Edge Function (service role,
+-- Turnstile check); see supabase/fixes/2026-12-turnstile.sql.
 GRANT INSERT (path, referrer, is_blog_post, slug, session_key) ON public.page_views TO anon, authenticated;
 
 -- No script-type links (rendered as href in the admin inbox).

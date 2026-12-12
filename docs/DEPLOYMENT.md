@@ -20,7 +20,7 @@ There is no application server. The browser talks to Supabase directly with the 
 
 ## 2. Deploy the Edge Functions
 
-The proxy function `apollo-proxy` has `verify_jwt = true` (see `supabase/config.toml`) and requires the admin user. Its key is the `APOLLO_API_KEY` secret (`supabase secrets set APOLLO_API_KEY=... --project-ref <project-ref>`). `quote-notify` and `radar-ingest` are set up in their own sections below.
+`quote-submit` (public form, `verify_jwt = true` with the anon key) needs the `TURNSTILE_SECRET_KEY` secret, and the site build needs `VITE_TURNSTILE_SITE_KEY` in `frontend/.env`. Deploy order when changing it: function, secret, site, then `supabase/fixes/2026-12-turnstile.sql`. The proxy function `apollo-proxy` has `verify_jwt = true` (see `supabase/config.toml`) and requires the admin user. Its key is the `APOLLO_API_KEY` secret (`supabase secrets set APOLLO_API_KEY=... --project-ref <project-ref>`). `quote-notify` and `radar-ingest` are set up in their own sections below.
 
 ```bash
 supabase login

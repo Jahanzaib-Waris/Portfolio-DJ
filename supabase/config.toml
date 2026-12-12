@@ -24,3 +24,10 @@ enabled = true
 verify_jwt = false
 import_map = "./functions/radar-ingest/deno.json"
 entrypoint = "./functions/radar-ingest/index.ts"
+
+[functions.quote-submit]
+enabled = true
+# Public form: the browser sends the anon key; a Turnstile token is checked inside the function.
+verify_jwt = true
+import_map = "./functions/quote-submit/deno.json"
+entrypoint = "./functions/quote-submit/index.ts"

@@ -51,7 +51,7 @@ supabase functions deploy <name> --project-ref fbeegpzrbocqgyxeqqtc --use-api
 supabase secrets set KEY=value --project-ref fbeegpzrbocqgyxeqqtc   # `secrets list` shows hashes only
 ```
 
-SQL lives in `supabase/` (`schema.sql` is the source of truth; `radar.sql`, `quote_notify.sql`, `radar_cron.sql`, `visitors.sql` are idempotent add-ons; `fixes/` are applied one-time repairs). Edge Functions are in `supabase/functions/` (`apollo-proxy`, `quote-notify`, `radar-ingest`), with shared radar code in `_shared/radar/` that the browser and Deno both import, and request guards in `_shared/http.ts`.
+SQL lives in `supabase/` (`schema.sql` is the source of truth; `radar.sql`, `quote_notify.sql`, `radar_cron.sql`, `visitors.sql` are idempotent add-ons; `fixes/` are applied one-time repairs). Edge Functions are in `supabase/functions/` (`apollo-proxy`, `quote-submit`, `quote-notify`, `radar-ingest`), with shared radar code in `_shared/radar/` that the browser and Deno both import, and request guards in `_shared/http.ts`.
 
 ## New machine / fresh clone
 
@@ -60,7 +60,7 @@ Claude's own memory does not travel between machines; this file and `docs/` are 
 1. `cd frontend && npm install`, then `cp .env.example .env` and fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (public anon key: Supabase dashboard, Project Settings, API). `.env` is git-ignored.
 1b. Personal config: `git clone https://github.com/Jahanzaib-Waris/claude-config ~/Desktop/Projects/claude-config && ~/Desktop/Projects/claude-config/install.sh` (links the personal `CLAUDE.md` and skills into `~/.claude`).
 2. Supabase CLI: `supabase login`, then `supabase link --project-ref fbeegpzrbocqgyxeqqtc` from the repo root. Until then `--linked` commands fail. Firebase: `firebase login` (project set in `.firebaserc`). The main dev machine is already logged in to both.
-3. **Secrets are not in the repo and cannot be read back.** Function secrets (`NOTIFY_WEBHOOK_URL` Discord webhook, `RADAR_CRON_SECRET`, `QUOTE_WEBHOOK_SECRET`, `SITE_URL`) live only in Supabase. `APOLLO_API_KEY` (Apollo.io) is also a function secret. No provider key is stored in the browser. Never commit any of them.
+3. **Secrets are not in the repo and cannot be read back.** Function secrets (`NOTIFY_WEBHOOK_URL` Discord webhook, `RADAR_CRON_SECRET`, `QUOTE_WEBHOOK_SECRET`, `SITE_URL`) live only in Supabase. `APOLLO_API_KEY` (Apollo.io) and `TURNSTILE_SECRET_KEY` (quote form spam check) are also function secrets. No provider key is stored in the browser. Never commit any of them.
 4. Admin sign-in is a Supabase Auth user with `app_metadata.role = admin` (`docs/DEPLOYMENT.md` §1); public sign-up is off. There is no forgot-password flow (only Settings, Account while signed in); reset a lost password in the Supabase dashboard, Authentication, Users.
 5. What is applied and deployed in production (cron jobs, secrets set, tables dropped) is in `docs/DEPLOYMENT.md`, "Current production state". Check it before assuming anything is missing.
 

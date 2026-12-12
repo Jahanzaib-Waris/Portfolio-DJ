@@ -27,3 +27,13 @@ export function secretMatches(given: string | null, expected: string | undefined
   for (let i = 0; i < b.length; i++) diff |= (a[i] ?? 0) ^ b[i];
   return diff === 0;
 }
+
+/** Asks Cloudflare whether a Turnstile token is valid. The visitor's address is not sent. */
+export async function turnstileOk(token: string, secret: string): Promise<boolean> {
+  const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+    method: "POST",
+    body: new URLSearchParams({ secret, response: token }),
+  });
+  if (!res.ok) return false;
+  return (await res.json().catch(() => ({})))?.success === true;
+}

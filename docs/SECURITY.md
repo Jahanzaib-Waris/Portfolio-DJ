@@ -7,7 +7,8 @@ Read before changing a table, policy, database function, Edge Function, upload o
 ## When you change the database
 
 - **New table:** enable RLS; one policy per operation (never `FOR ALL`); admin policies are `TO authenticated` and check `(SELECT public.is_admin())`. `TO authenticated` alone does not mean admin. Revoke `anon` on private tables. New tables no longer give `anon` any rights by default (`ALTER DEFAULT PRIVILEGES`), so a public table needs an explicit `GRANT SELECT ... TO anon`.
-- **New column on `quote_requests` or `page_views`:** visitors have **column-level** `INSERT` grants. Add the column to the grant and to the length constraint in `schema.sql`, or the public insert fails with "permission denied".
+- **New column on `page_views`:** visitors have **column-level** `INSERT` grants. Add the column to the grant and to the length constraint in `schema.sql`, or the public insert fails with "permission denied".
+- **New column on `quote_requests`:** visitors cannot insert at all; the `quote-submit` function does. Add the column to the function's `row` and to the length constraint.
 - **Longer form field:** change the `CHECK` constraint together with `maxLength` in `EnquiryForm.jsx` or the slices in `trackPageView`.
 - **`SECURITY DEFINER` function:** set `search_path`, and revoke from `PUBLIC, anon, authenticated` **by name** (default privileges grant the roles directly, so revoking `PUBLIC` alone does nothing).
 - **Cron calls have no JWT:** a function that pg_cron runs must refuse browser roles, not require `is_admin()`.
@@ -16,7 +17,9 @@ Read before changing a table, policy, database function, Edge Function, upload o
 
 ## Public insert caps
 
-Quotes: 10 an hour, 30 a day. Page views: 300 an hour, 1500 a day (extra ones are dropped). They are site-wide, because there are no IP lookups and anything the caller sends can be faked, so a flood can also block real enquiries. The next step if spam appears is a CAPTCHA.
+Quotes: 10 an hour, 30 a day. Page views: 300 an hour, 1500 a day (extra ones are dropped). They are site-wide, because there are no IP lookups and anything the caller sends can be faked, so a flood of page views can still drop analytics.
+
+The quote form is behind Cloudflare Turnstile: the browser cannot insert into `quote_requests`; the `quote-submit` function checks the token (secret `TURNSTILE_SECRET_KEY`, site key `VITE_TURNSTILE_SITE_KEY` in the build) and inserts with the service role, so the caps and size checks still apply. Without the site key the form refuses to send. Cloudflare's script loads only on the form and is disclosed in `Privacy.jsx`; the visitor's address is not sent in the check. Cloudflare publishes test keys (always pass) for local work.
 
 ## Edge Functions
 

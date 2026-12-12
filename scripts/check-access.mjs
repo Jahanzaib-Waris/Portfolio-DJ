@@ -72,6 +72,14 @@ for (const fn of ['get_analytics_summary', 'cleanup_old_page_views']) {
 const up = await call('/storage/v1/object/media/_access-test/anon.txt', { method: 'POST', body: {}, headers: { 'Content-Type': 'text/plain' } })
 check('cannot upload files', up.status >= 400 && /security|unauthori|not authorized|mime|policy/i.test(JSON.stringify(up.data)), show(up))
 
+{
+  const r = await call('/functions/v1/quote-submit', { method: 'POST', body: { name: 'x', email: 'x@example.com' } })
+  check('quote-submit refuses a request without a spam-check token', r.status === 400 || r.status === 503, show(r))
+  // Oversized name: if an insert were somehow allowed it would still fail the length check, so no row is created.
+  // After the revoke the table itself refuses (permission denied); before it, row security refuses with another message.
+  const direct = await call('/rest/v1/quote_requests', { method: 'POST', body: { name: 'x'.repeat(200), email: 'x@example.com' }, headers: { Prefer: 'return=minimal' } })
+  check('quote_requests refuses direct inserts', (direct.status === 401 || direct.status === 403) && /permission denied/i.test(JSON.stringify(direct.data)), show(direct))
+}
 for (const fn of ['apollo-proxy', 'quote-notify', 'radar-ingest']) {
   const r = await call(`/functions/v1/${fn}`, { method: 'POST', body: {} })
   check(`${fn} refuses anonymous calls`, r.status === 401, show(r))
