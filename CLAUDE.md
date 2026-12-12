@@ -10,7 +10,7 @@ Guidance for Claude Code (claude.ai/code) and Antigravity in this repository. Ke
 - **Hosting:** Firebase Hosting, project `jerry-dev-studio`.
 - **Admin:** route-guarded `/admin` with a visual blog block builder, theme editor, quote inbox, B2B CRM, Client Radar and an in-app Help & Guide. Public Feature Lab at `/prototypes`.
 
-`backend/` is a retired Django API kept for reference; ignore it unless asked.
+The retired Django API (`backend/`) was removed in December 2026; it stays in git history (before commit of that date) if ever needed.
 
 ## Docs map (read what the task needs)
 

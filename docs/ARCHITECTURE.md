@@ -59,13 +59,11 @@ Portfolio-DJ/
 │           └── admin/       Dashboard, BlogList/Editor, ProjectList/Editor, SkillsManager, ProfileEditor,
 │                            QuoteInbox, Analytics, crm/ (Pipeline, Prospects, ClientRadar, LeadDetailDrawer),
 │                            settings/ (Account, Branding, ThemeEditor, Integrations)
-│
-└── backend/                 LEGACY — see below
 ```
 
-### `backend/` is legacy
+### Retired Django API
 
-`backend/` is the original Django 6 + DRF + SimpleJWT API (Vercel + Supabase Postgres). The frontend no longer calls it: `frontend/src/api/client.js` queries Supabase directly and auth is Supabase Auth. It is kept in the repo for reference only; it is not deployed, not in the build, and not needed to run the site. Nothing in this document describes it except this note. (Its data model was ported to `supabase/schema.sql`; the analytics aggregation became the `get_analytics_summary` RPC.)
+The original Django 6 + DRF API (`backend/`) was removed in December 2026 and stays in git history. Its data model was ported to `supabase/schema.sql`; the analytics aggregation became the `get_analytics_summary` RPC.
 
 ---
 

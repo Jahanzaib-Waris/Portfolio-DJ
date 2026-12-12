@@ -15,7 +15,6 @@ frontend/     React 19 + Vite SPA (Client marketing, technical publication, Flow
 supabase/     PostgreSQL schema, RLS policies, storage buckets, seeds, Edge Functions
 public/       Favicon suite, Web App Manifest, RSS 2.0 feed, sitemap.xml
 docs/         Architecture, SRS, deployment, testing, admin guide, prototypes guide
-backend/      LEGACY Django API — retired, not used by the app or deployed (kept for reference)
 ```
 
 ---
