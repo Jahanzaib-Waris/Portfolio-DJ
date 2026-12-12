@@ -12,6 +12,18 @@ node scripts/check-access.mjs                               # live: what an anon
 
 The Vitest suite (`frontend/src/utils/__tests__/`) covers pure logic only: radar scoring and engagement fit,
 radar text parsing, pitch copy (no invented metrics), the blog block round trip, CSV, safe links, slugs and dates.
+Security tests (`frontend/src/db/__tests__/`, run by the same `npm test`):
+- `rls.test.js` loads the real `supabase/schema.sql`, `radar.sql` and `visitors.sql` into an in-memory Postgres (PGlite,
+  with stand-ins for Supabase auth and storage) and queries as anon, a signed-in non-admin, a user whose
+  `user_metadata` says admin, and an admin. It checks private tables, writes, admin functions, storage, the insert caps,
+  field limits and the visitor-link function. It does not use the network or production data.
+- `repo-security.test.js` scans tracked files: no `.env`, keys or webhooks; no service-role or non-`VITE_` variables in
+  browser code; no keys in browser storage; HTML injected only after DOMPurify; RLS on every table; security headers.
+
+Not covered: Storage policy behaviour beyond the stand-in, Auth settings, Edge Function request handling
+(see `deno test` and `check-access.mjs`), and `pg_cron`. A change to policies or grants should be followed by
+`check-access.mjs` against production. Run the suite after editing any `supabase/*.sql` file.
+
 It does not cover components, the admin screens, or row security as a signed-in user; those are verified by
 hand with this list. Add a test with any change to those utilities.
 
