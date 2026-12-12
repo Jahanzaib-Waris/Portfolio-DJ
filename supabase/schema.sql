@@ -574,6 +574,9 @@ CREATE POLICY "Admin crm_activities delete" ON public.crm_activities FOR DELETE 
 REVOKE TRUNCATE ON ALL TABLES IN SCHEMA public FROM anon, authenticated;
 ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public REVOKE TRUNCATE ON TABLES FROM anon, authenticated;
 REVOKE ALL ON public.crm_leads, public.crm_activities FROM anon;
+-- Postgres 17 MAINTAIN (vacuum, analyze, reindex, lock) is not needed by the API roles either.
+REVOKE MAINTAIN ON ALL TABLES IN SCHEMA public FROM anon, authenticated;
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public REVOKE MAINTAIN ON TABLES FROM anon, authenticated;
 -- Visitors keep only what the public paths use (the form tables get their INSERT grants below).
 REVOKE INSERT, UPDATE, DELETE, REFERENCES, TRIGGER ON public.profiles, public.skills, public.blog_posts, public.projects,
     public.site_branding, public.site_theme FROM anon;
