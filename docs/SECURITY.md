@@ -27,6 +27,7 @@ Shared guards are in `supabase/functions/_shared/http.ts` (`isAdmin`, `withCors`
 - Uploads: the `media` bucket takes 10 MB per file, images and PDF only. A new type needs the bucket's list in `schema.sql` changed.
 - Security headers are in the `**` rule of `firebase.json`. The site may frame itself; other sites may not.
 - The `media` bucket has no public `SELECT` policy: files load by URL, and such a policy would let anyone list every file name. Only admins can read through the API.
+- Saving or deleting a blog post, project, branding or profile removes media files the old row used and the new one does not (`dropUnused` in `api/client.js`; best effort, never blocks the save). Files are found by their public URL anywhere in the row, so a media URL pasted into two rows would be removed with the first.
 - Links built from stored or scraped data go through `safeUrl` (`utils/safeUrl.js`, http and https only); `quote_requests` also rejects `javascript:`, `data:` and `vbscript:` links.
 - Text that reaches a CSV export goes through `csvCell` (`utils/csv.js`) to stop spreadsheet formulas.
 

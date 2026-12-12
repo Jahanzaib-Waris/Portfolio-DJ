@@ -1,4 +1,4 @@
-import { supabase, isSupabaseConfigured, uploadMedia } from './supabase'
+import { supabase, isSupabaseConfigured, uploadMedia, mediaUrls, removeMediaUrls } from './supabase'
 import { getVisitorId, isTrackingAllowed } from '../utils/visitor'
 
 /**
@@ -66,6 +66,16 @@ async function processPayload(payload, folder = 'general') {
     }
   }
   return data
+}
+
+/** Row as it is now, to find files that a save or delete leaves unused. */
+const getRow = async (table, col, val) =>
+  (await supabase.from(table).select('*').eq(col, val).maybeSingle()).data
+
+/** Deletes files the old row used that the new row (null after a delete) no longer uses. */
+const dropUnused = (before, after) => {
+  const kept = mediaUrls(after)
+  return removeMediaUrls([...mediaUrls(before)].filter((u) => !kept.has(u)))
 }
 
 /**
@@ -455,6 +465,7 @@ export const changePassword = async (payload) => {
 
 export const updateBranding = async (payload) => {
   const fields = await processPayload(payload, 'branding')
+  const before = await getRow('site_branding', 'id', 1)
   const { data, error } = await supabase
     .from('site_branding')
     .upsert({ id: 1, ...fields, updated_at: new Date().toISOString() })
@@ -462,6 +473,7 @@ export const updateBranding = async (payload) => {
     .single()
 
   if (error) throw error
+  await dropUnused(before, data)
   invalidateCache('branding')
   return data
 }
@@ -572,6 +584,7 @@ export const createBlogPost = async (payload) => {
 
 export const updateBlogPost = async (slug, payload) => {
   const fields = await processPayload(payload, 'blog')
+  const before = await getRow('blog_posts', 'slug', slug)
   const { data, error } = await supabase
     .from('blog_posts')
     .update({ ...fields, updated_at: new Date().toISOString() })
@@ -580,14 +593,17 @@ export const updateBlogPost = async (slug, payload) => {
     .single()
 
   if (error) throw error
+  await dropUnused(before, data)
   invalidateCache('blogs')
   invalidateCache('blog_post_')
   return data
 }
 
 export const deleteBlogPost = async (slug) => {
+  const before = await getRow('blog_posts', 'slug', slug)
   const { error } = await supabase.from('blog_posts').delete().eq('slug', slug)
   if (error) throw error
+  await dropUnused(before, null)
   invalidateCache('blogs')
   invalidateCache('blog_post_')
   return { success: true }
@@ -631,6 +647,7 @@ export const createProject = async (payload) => {
 
 export const updateProject = async (id, payload) => {
   const fields = await processPayload(payload, 'projects')
+  const before = await getRow('projects', 'id', id)
   const { data, error } = await supabase
     .from('projects')
     .update(fields)
@@ -639,13 +656,16 @@ export const updateProject = async (id, payload) => {
     .single()
 
   if (error) throw error
+  await dropUnused(before, data)
   invalidateCache('projects')
   return data
 }
 
 export const deleteProject = async (id) => {
+  const before = await getRow('projects', 'id', id)
   const { error } = await supabase.from('projects').delete().eq('id', id)
   if (error) throw error
+  await dropUnused(before, null)
   invalidateCache('projects')
   return { success: true }
 }
@@ -701,6 +721,7 @@ export const createProfile = async (payload) => {
 
 export const updateProfile = async (payload) => {
   const fields = await processPayload(payload, 'profile')
+  const before = await getRow('profiles', 'id', 1)
   const { data, error } = await supabase
     .from('profiles')
     .upsert({ id: 1, ...fields, updated_at: new Date().toISOString() })
@@ -708,6 +729,7 @@ export const updateProfile = async (payload) => {
     .single()
 
   if (error) throw error
+  await dropUnused(before, data)
   invalidateCache('profile')
   return data
 }

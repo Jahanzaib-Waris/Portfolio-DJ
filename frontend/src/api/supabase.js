@@ -45,3 +45,22 @@ export async function uploadMedia(file, folder = 'general') {
   const { data: publicUrlData } = supabase.storage.from('media').getPublicUrl(data.path)
   return publicUrlData.publicUrl
 }
+
+const MEDIA_MARKER = '/storage/v1/object/public/media/'
+
+/** Public media URLs found anywhere in a row (columns and block JSON). */
+export function mediaUrls(row) {
+  const re = /https?:\/\/[^"\s)\\]+\/storage\/v1\/object\/public\/media\/[^"\s)\\]+/g
+  return new Set(JSON.stringify(row ?? {}).match(re) ?? [])
+}
+
+/** Best effort: a failed clean-up must never fail the save or delete that triggered it. */
+export async function removeMediaUrls(urls) {
+  if (!isSupabaseConfigured || !urls.length) return
+  const paths = urls.map((u) => decodeURIComponent(u.split(MEDIA_MARKER)[1].split('?')[0]))
+  try {
+    await supabase.storage.from('media').remove(paths)
+  } catch {
+    // leftover files are harmless, only wasted space
+  }
+}
