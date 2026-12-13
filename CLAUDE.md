@@ -36,7 +36,7 @@ npm test         # Vitest, pure-logic tests (docs/TESTING.md)
 ```
 
 ```bash
-firebase deploy --only hosting   # from the repo root; deploys frontend/dist
+firebase deploy --only hosting --project jerry-dev-studio   # from the repo root; deploys frontend/dist
 ```
 
 ```bash

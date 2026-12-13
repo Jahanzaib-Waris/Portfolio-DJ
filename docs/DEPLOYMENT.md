@@ -55,8 +55,8 @@ Vite inlines `VITE_*` values at build time, so rebuild after changing them.
 
 ```bash
 firebase login
-firebase deploy --only hosting
-# or: npx -y firebase-tools deploy --only hosting
+firebase deploy --only hosting --project jerry-dev-studio
+# or: npx -y firebase-tools deploy --only hosting --project jerry-dev-studio
 ```
 
 Live at https://jerry-dev-studio.web.app/.
@@ -125,7 +125,13 @@ Lets you see what a known contact did on the site: pages they read before sendin
 3. **Deploy the frontend** (`firebase deploy --only hosting`). The app works before step 1 (it falls back to sending the quote without a visitor ID and shows "Visit tracking isn't set up yet"), but the privacy page states a 90-day / 12-month retention, so apply step 1 **before** the frontend goes live.
 4. Re-read `/privacy` and adjust it to your situation. Privacy law differs by country, and the notice is a plain-language draft, not legal advice.
 
-## Current production state (2026-12-07)
+## Current production state (checked 2026-12-13)
+
+- Deployed functions: `quote-submit`, `quote-notify`, `radar-ingest`, `apollo-proxy`. `ai-proxy` was deleted.
+- Turnstile is on: `fixes/2026-12-turnstile.sql` applied (visitors cannot insert into `quote_requests`) and `TURNSTILE_SECRET_KEY` set. A frontend build needs `VITE_TURNSTILE_SITE_KEY` in `frontend/.env`.
+- `fixes/2026-12-revoke-maintain.sql` is applied (no `MAINTAIN` grant for `anon` or `authenticated`).
+- A read-only database role `audit_readonly` exists for security audits; its connection string is in `~/.config/claude-env/` on the main dev machine, never in the repo.
+- Google Analytics 4 is live, behind the consent banner (see Notes).
 
 - Security fixes applied 2026-12-07: `fixes/2026-12-security.sql`; all four functions and the site redeployed; public sign-up is **off**; the one admin user has `app_metadata.role = admin`.
 - Public insert limits applied 2026-12-07 (`fixes/2026-12-public-insert-limits.sql`) and the site redeployed: length limits, site-wide caps, and visitors cannot set `id` or timestamps.
