@@ -39,6 +39,8 @@ cp .env.example .env
 ```env
 VITE_SUPABASE_URL=https://<project-ref>.supabase.co
 VITE_SUPABASE_ANON_KEY=<anon key>
+VITE_TURNSTILE_SITE_KEY=<site key>          # required: the quote form fails without it
+VITE_GA_MEASUREMENT_ID=<G-XXXXXXXXXX>       # empty keeps Google Analytics off
 ```
 
 ```bash

@@ -55,6 +55,8 @@ npm run lint     # Oxlint code linter
 ```env
 VITE_SUPABASE_URL=https://fbeegpzrbocqgyxeqqtc.supabase.co
 VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
+VITE_TURNSTILE_SITE_KEY=your_turnstile_site_key   # required for the quote form
+VITE_GA_MEASUREMENT_ID=                          # optional: empty keeps Google Analytics off
 ```
 
 ### Firebase Deployment
