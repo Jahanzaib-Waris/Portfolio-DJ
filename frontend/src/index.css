@@ -1969,6 +1969,35 @@
   .kw-twinkle { animation: kw-twinkle 2.4s ease-in-out infinite; }
 }
 
+/* Scroll reveal, press state and Feature Lab icon hints. Browsers without view() show the page unanimated.
+   The reveal uses `translate` so it does not override the card's hover `transform`. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .fb-section__head,
+    .fb-section .fb-card,
+    .fb-stat {
+      animation: fb-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+  }
+
+  .fb-section a.fb-card:active { transform: scale(0.98); }
+
+  .fb-hint-swipe-cards { animation: fb-hint-swipe 3s ease-in-out infinite; }
+  .fb-hint-ai-chat { animation: fb-hint-type 3s ease-in-out infinite; }
+  .fb-hint-voice-chat { animation: fb-hint-speak 3s ease-in-out infinite; }
+  .fb-hint-nearby-map { animation: fb-hint-drop 3s ease-in-out infinite; }
+  .fb-hint-survey-match { animation: fb-hint-pick 3s ease-in-out infinite; }
+}
+
+@keyframes fb-reveal { from { opacity: 0; translate: 0 24px; } }
+@keyframes fb-hint-swipe { 0%, 55%, 100% { translate: 0; rotate: 0deg; } 70% { translate: -4px; rotate: -12deg; } 85% { translate: 4px; rotate: 12deg; } }
+@keyframes fb-hint-type { 0%, 60%, 100% { translate: 0; } 70%, 90% { translate: 0 -3px; } 80% { translate: 0; } }
+@keyframes fb-hint-speak { 0%, 55%, 100% { scale: 1; } 65%, 85% { scale: 1.25; } 75% { scale: 0.95; } }
+@keyframes fb-hint-drop { 0%, 60%, 100% { translate: 0; } 72% { translate: 0 -6px; } 84% { translate: 0 1px; } }
+@keyframes fb-hint-pick { 0%, 60%, 100% { scale: 1; rotate: 0deg; } 75% { scale: 1.2; rotate: 8deg; } }
+
 /* Visitors who ask their system for less motion get none: no entrance, loop or smooth-scroll.
    Durations are near zero rather than "none" so animationend/transitionend still fire. */
 @media (prefers-reduced-motion: reduce) {

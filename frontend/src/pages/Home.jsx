@@ -335,9 +335,9 @@ String timeAgo(DateTime date) {
           <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
             {prototypes.map((p) => (
               <li key={p.slug}>
-                <Link to={`/prototypes/${p.slug}`} className="fb-card group h-full transition-transform hover:-translate-y-1 max-sm:!p-4">
+                <Link to={`/prototypes/${p.slug}`} className="fb-card group h-full max-sm:!p-4">
                   <span className="fb-icon" aria-hidden="true" style={{ color: p.colour, background: `${p.colour}26`, borderColor: `${p.colour}66` }}>
-                    <ProtoIcon slug={p.slug} />
+                    <ProtoIcon slug={p.slug} className={`h-5 w-5 fb-hint-${p.slug}`} />
                   </span>
                   <h3>{p.title}</h3>
                   <p className="max-sm:hidden">{p.tagline}</p>
