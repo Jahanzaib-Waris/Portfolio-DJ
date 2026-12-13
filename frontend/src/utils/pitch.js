@@ -8,7 +8,8 @@
 //    alongside other clients. It is not an application for an employee job.
 //  * Reference the specific post when the lead came from one.
 
-export const PORTFOLIO_URL = 'https://jerry-dev-studio.web.app/projects'
+// The prototypes are the examples a lead can try; point this at /projects once real case studies exist.
+export const PORTFOLIO_URL = 'https://jerry-dev-studio.web.app/prototypes'
 export const SITE_URL = 'https://jerry-dev-studio.web.app'
 
 /** Portfolio link; with a lead's track token it becomes a tracked link (see /privacy). */

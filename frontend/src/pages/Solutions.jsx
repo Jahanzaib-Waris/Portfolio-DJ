@@ -292,7 +292,7 @@ export default function Solutions() {
               </div>
               <h3 className="text-xl font-bold text-white">Codebase Audit &amp; Bug Triage</h3>
               <p className="mt-3 text-sm text-[#A1A7CA] leading-relaxed">
-                Stuck on a tricky crash, grey screen, or custom action failure? We perform a comprehensive architectural audit, diagnose root causes, and ship tested Dart fixes.
+                Stuck on a tricky crash, grey screen, or custom action failure? I audit the architecture, diagnose root causes, and ship tested Dart fixes.
               </p>
               <ul className="mt-6 space-y-2.5 text-xs text-[#ECEEFB] font-medium">
                 <li className="flex items-center gap-2">
@@ -393,7 +393,7 @@ export default function Solutions() {
             Have a FlutterFlow app that needs work?
           </h2>
           <p className="mt-4 text-center fb-lead mx-auto max-w-xl">
-            A new build, a blocker you cannot crack, or an integration your app is missing. Share your requirements and our studio will provide a clear engineering breakdown.
+            A new build, a blocker you cannot crack, or an integration your app is missing. Share your requirements and I will provide a clear engineering breakdown.
           </p>
           <div className="mt-8 flex flex-col sm:flex-row justify-center gap-4">
             <SystemButton

@@ -1968,3 +1968,18 @@
   .kw-float { animation: kw-float 3.2s ease-in-out infinite; }
   .kw-twinkle { animation: kw-twinkle 2.4s ease-in-out infinite; }
 }
+
+/* Visitors who ask their system for less motion get none: no entrance, loop or smooth-scroll.
+   Durations are near zero rather than "none" so animationend/transitionend still fire. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}

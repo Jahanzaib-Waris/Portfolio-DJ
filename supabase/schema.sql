@@ -457,14 +457,7 @@ SELECT name, description, display_order FROM (VALUES
 WHERE NOT EXISTS (SELECT 1 FROM public.skills);
 
 -- 5. Initial Projects
-INSERT INTO public.projects (title, description, tech_stack, repo_url, live_url, is_featured, display_order)
-SELECT title, description, tech_stack, repo_url, live_url, is_featured, display_order FROM (VALUES
-    ('Property Management App', 'Tenant & landlord mobile portal with rent payments, maintenance tracking, and real-time messaging.', 'FlutterFlow, Supabase, Stripe, Dart', '', '', true, 1),
-    ('AI English Learning Platform', 'Conversational English practice with OpenAI speech-to-text, real-time grammar feedback, and vocabulary drills.', 'Flutter, OpenAI API, Whisper, Firebase', '', '', true, 2),
-    ('Car Marketplace & Auctions', 'Swipe-based car discovery, bidding auctions, verified dealer listings, and instant in-app chat.', 'FlutterFlow, Firebase, Cloud Functions, RevenueCat', '', '', true, 3),
-    ('Fitness & Workout Tracker', 'Cross-platform mobile training app with offline caching, custom charts, and Apple Health integration.', 'FlutterFlow, Dart, HealthKit, REST APIs', '', '', true, 4)
-) AS t(title, description, tech_stack, repo_url, live_url, is_featured, display_order)
-WHERE NOT EXISTS (SELECT 1 FROM public.projects);
+-- No sample projects are seeded: /projects shows only real work added in the admin.
 
 -- 6. Initial Blog Posts
 INSERT INTO public.blog_posts (title, slug, category, excerpt, content, is_published, published_date)

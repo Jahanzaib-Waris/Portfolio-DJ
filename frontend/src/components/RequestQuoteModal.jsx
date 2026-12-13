@@ -34,7 +34,7 @@ export default function RequestQuoteModal({ open, onClose, prefill = null }) {
             <p className="fb-kicker mb-1">Start a project</p>
             <h2 className="system-heading text-xl sm:text-2xl text-white">Tell us about your app</h2>
             <p className="mt-1 text-xs text-[#A1A7CA]">
-              Building something new, fixing something broken, or adding an integration? Send your project specifications and our engineering team will get back to you within 24 hours.
+              Building something new, fixing something broken, or adding an integration? Send your project specifications and I will get back to you within 24 hours.
             </p>
           </div>
           <button

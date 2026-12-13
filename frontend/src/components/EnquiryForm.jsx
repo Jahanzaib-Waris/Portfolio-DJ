@@ -43,7 +43,7 @@ export default function EnquiryForm({ onSuccess, isModal = false, prefill = null
       newErrors.full_name = 'Please enter your name.'
     }
     if (!form.email.trim()) {
-      newErrors.email = 'Please provide an email address so we can reply to you.'
+      newErrors.email = 'Please provide an email address so I can reply to you.'
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
       newErrors.email = 'Please enter a valid email address.'
     }
@@ -51,7 +51,7 @@ export default function EnquiryForm({ onSuccess, isModal = false, prefill = null
       newErrors.service = 'Please pick the service option closest to what you need.'
     }
     if (!form.details.trim()) {
-      newErrors.details = 'A short description helps our team evaluate your requirements.'
+      newErrors.details = 'A short description helps me evaluate your requirements.'
     }
     return newErrors
   }
@@ -114,12 +114,12 @@ export default function EnquiryForm({ onSuccess, isModal = false, prefill = null
         if (serverErrors.email) {
           mapped.email = Array.isArray(serverErrors.email)
             ? serverErrors.email[0]
-            : 'Please provide an email address so we can reply to you.'
+            : 'Please provide an email address so I can reply to you.'
         }
         if (serverErrors.project_details || serverErrors.details) {
           mapped.details = Array.isArray(serverErrors.project_details || serverErrors.details)
             ? (serverErrors.project_details || serverErrors.details)[0]
-            : 'A short description helps our team evaluate your requirements.'
+            : 'A short description helps me evaluate your requirements.'
         }
         setErrors(mapped)
         setGlobalError(serverErrors.detail || 'Something went wrong. Please check the fields above and try again.')
@@ -142,7 +142,7 @@ export default function EnquiryForm({ onSuccess, isModal = false, prefill = null
           <div>
             <h3 className="system-heading text-lg font-bold text-white">Inquiry Received!</h3>
             <p className="mt-1 text-sm text-[#ECEEFB] leading-relaxed">
-              Thank you, your project specifications have been submitted. Our engineering team will review your requirements and reply by email within 24 hours.
+              Thank you, your project specifications have been submitted. I will review your requirements and reply by email within 24 hours.
             </p>
           </div>
         </div>

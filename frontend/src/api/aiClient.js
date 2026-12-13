@@ -91,7 +91,7 @@ export async function generatePitchWithLLM({
   angle = 'rescue',
   tone = 'senior',
   techStack = 'Flutter & Supabase',
-  portfolioUrl = 'https://jerry-dev-studio.web.app/projects',
+  portfolioUrl = 'https://jerry-dev-studio.web.app/prototypes',
 }) {
   const settings = getAiSettings()
   if (settings.provider === 'algorithmic') {

@@ -117,33 +117,6 @@ const processSteps = [
   },
 ]
 
-const fallbackProjects = [
-  {
-    id: 'p1',
-    title: 'Property Management App',
-    description: 'Tenant & landlord mobile portal with rent payments, maintenance tracking, and real-time messaging.',
-    tech_stack_list: ['FlutterFlow', 'Supabase', 'Stripe', 'Dart'],
-  },
-  {
-    id: 'p2',
-    title: 'AI English Learning Platform',
-    description: 'Conversational English practice with OpenAI speech-to-text, real-time grammar feedback, and vocabulary drills.',
-    tech_stack_list: ['Flutter', 'OpenAI API', 'Whisper', 'Firebase'],
-  },
-  {
-    id: 'p3',
-    title: 'Car Marketplace & Auctions',
-    description: 'Swipe-based car discovery, bidding auctions, verified dealer listings, and instant in-app chat.',
-    tech_stack_list: ['FlutterFlow', 'Firebase', 'Cloud Functions', 'RevenueCat'],
-  },
-  {
-    id: 'p4',
-    title: 'Fitness & Workout Tracker',
-    description: 'Cross-platform mobile training app with offline caching, custom charts, and Apple Health integration.',
-    tech_stack_list: ['FlutterFlow', 'Dart', 'HealthKit', 'REST APIs'],
-  },
-]
-
 const stackList = [
   'FlutterFlow',
   'Flutter',
@@ -155,33 +128,6 @@ const stackList = [
   'RevenueCat',
   'Python',
   'Django',
-]
-
-const clientTestimonials = [
-  {
-    quote:
-      'Jerry Dev Studio rescued our iOS build 48 hours before an investor demo. What was a stubborn crash in FlutterFlow custom actions was diagnosed, patched in clean Dart, and live on TestFlight that same afternoon.',
-    client: 'HealthTech Founder',
-    role: 'Series A Telehealth Platform',
-    rating: 5,
-    tag: 'FlutterFlow & HealthKit',
-  },
-  {
-    quote:
-      'Working with Jerry Dev Studio felt like having a senior staff engineer on call. They architected our Supabase Row Level Security policies and custom push notifications flawlessly.',
-    client: 'Product Lead',
-    role: 'On-Demand Delivery App',
-    rating: 5,
-    tag: 'Supabase RLS & Flutter',
-  },
-  {
-    quote:
-      'Delivered our MVP two weeks ahead of schedule and passed Apple’s App Store review on the very first submission. Easily the most reliable mobile studio we have partnered with.',
-    client: 'Co-Founder & CEO',
-    role: 'B2B SaaS Mobile Portal',
-    rating: 5,
-    tag: 'Full MVP & App Store',
-  },
 ]
 
 export default function Home() {
@@ -218,7 +164,7 @@ String timeAgo(DateTime date) {
       image: 'https://jerry-dev-studio.web.app/logo.png',
       description:
         profile?.bio ||
-        'Specialized FlutterFlow and Flutter mobile engineering studio. We architect, debug, and scale production mobile applications with Supabase and Firebase backends.',
+        'Specialized FlutterFlow and Flutter mobile engineering studio. I architect, debug, and scale production mobile applications with Supabase and Firebase backends.',
       knowsAbout: [
         'FlutterFlow Development',
         'Flutter Engineering',
@@ -237,7 +183,7 @@ String timeAgo(DateTime date) {
     title: 'Jerry Dev Studio',
     description:
       profile?.tagline ||
-      'Specialized FlutterFlow and Flutter mobile engineering studio. We architect, debug, and scale production mobile applications with Supabase and Firebase backends.',
+      'Specialized FlutterFlow and Flutter mobile engineering studio. I architect, debug, and scale production mobile applications with Supabase and Firebase backends.',
     canonicalPath: '/',
     schema: homeSchema,
   })
@@ -276,8 +222,6 @@ String timeAgo(DateTime date) {
       })
       .catch(() => {})
   }, [])
-
-  const displayProjects = projects.length > 0 ? projects : fallbackProjects
 
   return (
     <div className="space-y-0">
@@ -359,13 +303,13 @@ String timeAgo(DateTime date) {
             <p className="fb-kicker">Studio Capabilities</p>
             <h2 className="fb-section__title">Build it, fix it, or wire it up.</h2>
             <p className="fb-lead">
-              Whether you are starting from a blank canvas or stuck on an app that will not build, our engineering team can take it from here.
+              Whether you are starting from a blank canvas or stuck on an app that will not build, I can take it from here.
             </p>
           </div>
 
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {fallbackServices.map((service) => (
-              <div key={service.title} className="fb-card">
+              <div key={service.title} className="fb-card max-sm:!p-5">
                 <span className="fb-icon" aria-hidden="true">
                   {service.icon}
                 </span>
@@ -388,15 +332,15 @@ String timeAgo(DateTime date) {
               survey-based recommendations, all with made-up data.
             </p>
           </div>
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
             {prototypes.map((p) => (
               <li key={p.slug}>
-                <Link to={`/prototypes/${p.slug}`} className="fb-card group transition-transform hover:-translate-y-1">
+                <Link to={`/prototypes/${p.slug}`} className="fb-card group h-full transition-transform hover:-translate-y-1 max-sm:!p-4">
                   <span className="fb-icon" aria-hidden="true" style={{ color: p.colour, background: `${p.colour}26`, borderColor: `${p.colour}66` }}>
                     <ProtoIcon slug={p.slug} />
                   </span>
                   <h3>{p.title}</h3>
-                  <p>{p.tagline}</p>
+                  <p className="max-sm:hidden">{p.tagline}</p>
                   <span className="mt-auto pt-2 text-sm font-semibold text-neon-blue group-hover:underline">Try it &rarr;</span>
                 </Link>
               </li>
@@ -415,17 +359,17 @@ String timeAgo(DateTime date) {
                 Engineering FlutterFlow &amp; Flutter applications built to scale.
               </h2>
               <p>
-                Jerry Dev Studio is a specialized mobile app engineering studio with 2+ years of experience designing, architecting, and shipping cross-platform mobile apps in FlutterFlow and Flutter. We build and maintain production applications live on the Google Play Store and Apple App Store.
+                Jerry Dev Studio is a specialized mobile app engineering studio with 2+ years of experience designing, architecting, and shipping cross-platform mobile apps in FlutterFlow and Flutter. I build and maintain production applications live on the Google Play Store and Apple App Store.
               </p>
-              <p>
-                Our core expertise is the layer of app development that goes beyond drag and drop: custom Dart code and widgets, resilient Supabase and Firebase backend integrations, RevenueCat in-app subscriptions, and AI features like conversational agents, speech recognition, and content moderation.
+              <p className="max-sm:hidden">
+                My core expertise is the layer of app development that goes beyond drag and drop: custom Dart code and widgets, resilient Supabase and Firebase backend integrations, RevenueCat in-app subscriptions, and AI features like conversational agents, speech recognition, and content moderation.
               </p>
-              <p>
-                From launching greenfield MVPs to debugging complex render overflows and integrating third-party APIs, Jerry Dev Studio helps founders and teams ship robust, market-ready mobile products.
+              <p className="max-sm:hidden">
+                From launching greenfield MVPs to debugging complex render overflows and integrating third-party APIs, I help founders and teams ship robust, market-ready mobile products.
               </p>
               <div className="flex flex-wrap gap-4 pt-2">
                 <SystemButton onClick={onRequestQuote} size="lg" variant="primary">
-                  Work with our studio
+                  Work with me
                 </SystemButton>
                 {profile?.linkedin_url ? (
                   <SystemButton as="a" href={profile.linkedin_url} target="_blank" rel="noreferrer" size="lg" variant="outline">
@@ -454,8 +398,8 @@ String timeAgo(DateTime date) {
                   <p className="fb-stat__label">Chatbots, speech &amp; real-time AI in production</p>
                 </div>
                 <div className="fb-stat">
-                  <p className="fb-stat__value">Production Grade</p>
-                  <p className="fb-stat__label">Clean Dart architecture &amp; scalable cloud backends</p>
+                  <p className="fb-stat__value">Supabase + Firebase</p>
+                  <p className="fb-stat__label">Backends, sign-in, access rules and push notifications</p>
                 </div>
               </div>
 
@@ -524,7 +468,8 @@ String timeAgo(DateTime date) {
         </div>
       </section>
 
-      {/* 5. Featured Work */}
+      {/* 5. Featured Work: only when there are real projects to show */}
+      {projects.length > 0 && (
       <section className="fb-section">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="mb-10 flex items-end justify-between">
@@ -538,10 +483,10 @@ String timeAgo(DateTime date) {
           </div>
 
           <div className="grid gap-6 sm:grid-cols-2">
-            {displayProjects.map((project) => (
+            {projects.map((project, i) => (
               <div
                 key={project.id}
-                className="fb-card cursor-pointer"
+                className={`fb-card cursor-pointer ${i > 1 ? 'max-sm:!hidden' : ''}`}
                 onClick={() => navigate('/projects')}
               >
                 {project.thumbnail && (
@@ -576,43 +521,7 @@ String timeAgo(DateTime date) {
           </div>
         </div>
       </section>
-
-      {/* 5.5 Client Endorsements / Testimonials */}
-      <section className="fb-section">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="fb-section__head max-w-2xl">
-            <p className="fb-kicker">Client Feedback</p>
-            <h2 className="fb-section__title">Trusted by Founders &amp; Mobile Teams</h2>
-            <p className="fb-lead">
-              What founders, product managers, and engineering teams say about partnering with Jerry Dev Studio.
-            </p>
-          </div>
-
-          <div className="grid gap-6 md:grid-cols-3">
-            {clientTestimonials.map((t) => (
-              <div key={t.role} className="fb-card flex flex-col justify-between bg-abyss/40 border-panel-edge p-6 sm:p-7">
-                <div>
-                  <div className="flex items-center gap-1 text-amber-400 mb-4" aria-label="5 stars">
-                    {'★'.repeat(5)}
-                  </div>
-                  <blockquote className="text-sm text-[#ECEEFB] leading-relaxed italic">
-                    &ldquo;{t.quote}&rdquo;
-                  </blockquote>
-                </div>
-                <div className="mt-6 pt-4 border-t border-panel-edge/60 flex items-center justify-between">
-                  <div>
-                    <p className="text-xs font-bold text-white">{t.client}</p>
-                    <p className="text-[11px] text-[#A1A7CA]">{t.role}</p>
-                  </div>
-                  <span className="fb-chip text-[10px] bg-neon-blue/10 text-neon-blue border-neon-blue/30">
-                    {t.tag}
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      )}
 
       {/* 6. Start a project Enquiry Section (§8.2) */}
       <section id="start" className="fb-section fb-section--alt">
@@ -625,7 +534,7 @@ String timeAgo(DateTime date) {
                 Tell us about your app
               </h2>
               <p className="fb-lead mt-3 mb-8">
-                Building something new, fixing something broken, or adding an integration? Send your project specifications and our engineering team will get back to you within 24 hours.
+                Building something new, fixing something broken, or adding an integration? Send your project specifications and I will get back to you within 24 hours.
               </p>
               <EnquiryForm />
             </div>
@@ -635,7 +544,7 @@ String timeAgo(DateTime date) {
               <div>
                 <h3 className="system-heading text-xl font-bold text-white mb-2">What happens next</h3>
                 <ul className="fb-aside-list">
-                  <li>Our team reviews your project specifications and replies with an initial technical assessment.</li>
+                  <li>I review your project specifications and reply with an initial technical assessment.</li>
                   <li>If it is a good fit, you get a clear plan, architecture breakdown, timeline, and quote.</li>
                   <li>Nothing starts until you approve the quote and milestone schedule.</li>
                 </ul>
@@ -664,7 +573,7 @@ String timeAgo(DateTime date) {
               Have a FlutterFlow app that needs work?
             </h2>
             <p className="mt-4 text-center fb-lead mx-auto max-w-xl">
-              A new build, a blocker you cannot crack, or an integration your app is missing. Share your requirements and our studio will provide a clear engineering breakdown.
+              A new build, a blocker you cannot crack, or an integration your app is missing. Share your requirements and I will provide a clear engineering breakdown.
             </p>
             <div className="mt-8 flex flex-col sm:flex-row justify-center gap-4">
               <SystemButton as="a" href="#start" size="lg" variant="primary">
