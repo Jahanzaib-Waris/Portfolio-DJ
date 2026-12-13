@@ -53,6 +53,10 @@ describe('browser code', () => {
     )
     expect(bad).toEqual([])
   })
+  it('loads no fonts from a third party (that would send visitor IPs before consent)', () => {
+    const pages = [...browser, 'frontend/index.html']
+    expect(pages.filter((f) => /fonts\.(googleapis|gstatic)\.com/.test(text(f)))).toEqual([])
+  })
   it('uses no eval or Function constructor', () => {
     expect(browser.filter((f) => /\beval\(|new Function\(/.test(text(f)))).toEqual([])
   })

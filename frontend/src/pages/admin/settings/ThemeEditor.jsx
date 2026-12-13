@@ -6,7 +6,7 @@ import { useToast } from '../../../components/admin/toastStore'
 import StatusPanel from '../../../components/StatusPanel'
 import SystemButton from '../../../components/SystemButton'
 import { Skeleton } from '../../../components/Skeleton'
-import applyTheme, { RADIUS_REM, SHADOW_VALUE, resolveButtonVars, resolveCardBorder } from '../../../utils/applyTheme'
+import applyTheme, { DISPLAY_FONTS, MONO_FONTS, RADIUS_REM, SHADOW_VALUE, resolveButtonVars, resolveCardBorder } from '../../../utils/applyTheme'
 import { fieldErrorsFrom, formErrorFrom, messageFor } from '../../../utils/apiErrors'
 
 const selectClass =
@@ -23,8 +23,6 @@ const colorFields = [
   ['color_status_red', 'Error'],
 ]
 
-const fontDisplayOptions = ['Plus Jakarta Sans', 'Inter', 'Poppins', 'Space Grotesk', 'Manrope', 'Sora']
-const fontMonoOptions = ['JetBrains Mono', 'Fira Code', 'IBM Plex Mono', 'Roboto Mono']
 const radiusOptions = [['sharp', 'Sharp'], ['soft', 'Soft'], ['rounded', 'Rounded']]
 const shadowOptions = [['none', 'None'], ['subtle', 'Subtle'], ['elevated', 'Elevated']]
 const buttonStyleOptions = [['solid', 'Solid fill'], ['outline', 'Outline'], ['soft', 'Soft tint']]
@@ -219,7 +217,7 @@ export default function ThemeEditor() {
             onChange={(e) => update({ font_display: e.target.value })}
             className={selectClass}
           >
-            {fontDisplayOptions.map((f) => (
+            {DISPLAY_FONTS.map((f) => (
               <option key={f} value={f}>{f}</option>
             ))}
           </select>
@@ -232,7 +230,7 @@ export default function ThemeEditor() {
             onChange={(e) => update({ font_mono: e.target.value })}
             className={selectClass}
           >
-            {fontMonoOptions.map((f) => (
+            {MONO_FONTS.map((f) => (
               <option key={f} value={f}>{f}</option>
             ))}
           </select>

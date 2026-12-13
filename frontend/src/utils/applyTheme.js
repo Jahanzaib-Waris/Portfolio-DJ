@@ -11,18 +11,12 @@ export const SHADOW_VALUE = {
   elevated: '0 8px 24px rgba(1, 4, 9, 0.55)',
 }
 
-const GOOGLE_FONT_FALLBACKS = {
-  'Plus Jakarta Sans': '-apple-system, "Segoe UI", sans-serif',
-  Inter: '-apple-system, "Segoe UI", sans-serif',
-  Poppins: 'sans-serif',
-  'Space Grotesk': 'sans-serif',
-  Manrope: 'sans-serif',
-  Sora: 'sans-serif',
-  'JetBrains Mono': '"Consolas", monospace',
-  'Fira Code': '"Consolas", monospace',
-  'IBM Plex Mono': '"Consolas", monospace',
-  'Roboto Mono': '"Consolas", monospace',
-}
+// Only fonts served from /fonts (see index.html). Nothing is loaded from a third party, so a theme
+// value outside these lists falls back to the default.
+export const DISPLAY_FONTS = ['Plus Jakarta Sans', 'Inter']
+export const MONO_FONTS = ['JetBrains Mono']
+const SANS_FALLBACK = '-apple-system, "Segoe UI", sans-serif'
+const MONO_FALLBACK = '"Consolas", monospace'
 
 /** Appends an alpha channel (as a hex pair) to a `#rrggbb` color. */
 function withAlpha(hex, alphaHex) {
@@ -46,17 +40,6 @@ export function resolveCardBorder(theme) {
   const accent = (!theme.color_accent || theme.color_accent.toLowerCase() === '#238636') ? '#6D5AF6' : theme.color_accent
   const edge = (!theme.color_panel_edge || theme.color_panel_edge.toLowerCase() === '#30363d') ? '#232848' : theme.color_panel_edge
   return theme.card_style === 'accent' ? withAlpha(accent, '4d') : edge
-}
-
-function loadGoogleFont(family) {
-  const id = `google-font-${family.replace(/\s+/g, '-')}`
-  if (document.getElementById(id)) return
-
-  const link = document.createElement('link')
-  link.id = id
-  link.rel = 'stylesheet'
-  link.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(family)}:wght@400;500;600;700&display=swap`
-  document.head.appendChild(link)
 }
 
 export default function applyTheme(theme) {
@@ -92,12 +75,8 @@ export default function applyTheme(theme) {
   root.setProperty('--btn-primary-border', btn.border)
   root.setProperty('--btn-primary-hover-bg', '#5B48E8')
 
-  const fontDisplay = (!theme.font_display || theme.font_display === 'Manrope') ? 'Plus Jakarta Sans' : theme.font_display
-  const fontMono = (!theme.font_mono || theme.font_mono === 'Fira Code') ? 'JetBrains Mono' : theme.font_mono
-
-  loadGoogleFont(fontDisplay)
-  root.setProperty('--font-display', `"${fontDisplay}", ${GOOGLE_FONT_FALLBACKS[fontDisplay] || 'sans-serif'}`)
-
-  loadGoogleFont(fontMono)
-  root.setProperty('--font-mono-ui', `"${fontMono}", ${GOOGLE_FONT_FALLBACKS[fontMono] || 'monospace'}`)
+  const fontDisplay = DISPLAY_FONTS.includes(theme.font_display) ? theme.font_display : DISPLAY_FONTS[0]
+  const fontMono = MONO_FONTS.includes(theme.font_mono) ? theme.font_mono : MONO_FONTS[0]
+  root.setProperty('--font-display', `"${fontDisplay}", ${SANS_FALLBACK}`)
+  root.setProperty('--font-mono-ui', `"${fontMono}", ${MONO_FALLBACK}`)
 }

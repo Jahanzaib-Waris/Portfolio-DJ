@@ -502,8 +502,8 @@ export const helpTopics = [
               <li><Go to="/admin/settings/theme">Theme</Go>: colours, corner roundness, shadows, button and card style, and fonts. The public site picks changes up without a redeploy.</li>
             </Ul>
             <Note kind="info">
-              The database still stores the old default fonts (Manrope and Fira Code). The site already shows the correct ones. To tidy the data, choose
-              Plus Jakarta Sans and JetBrains Mono in the dropdowns and save; saving without changing them keeps the old values.
+              Only fonts hosted by the site itself are offered, so no visitor data goes to a font provider. An older value such as
+              Manrope or Fira Code in the database shows as the default font.
             </Note>
           </>
         ),
