@@ -24,7 +24,7 @@ Sign in at https://jerry-dev-studio.web.app/admin/login with the admin user crea
 | **Dashboard** | Attention feed (follow-ups due, new quotes), key counts, pipeline value, 7-day traffic. |
 | **Blog** | Write posts with the Visual Block Builder; schedule by publish date; drafts stay private. |
 | **Analytics** | Visitors, page views, top pages/posts/referrers, quote trend. |
-| **Portfolio** | Projects (case studies), Skills (home page stack), Profile (name, bio, photo, links). |
+| **Portfolio** | Projects (case studies; the home page's Featured Work section stays hidden until one exists), Skills (home page stack), Profile (name, bio, photo, links). |
 | **Sales & CRM → Pipeline & Deals** | Kanban of deals by stage with values and follow-up alerts. |
 | **Sales & CRM → Lead Prospector** | Table of every lead; search, filter, CSV export. |
 | **Sales & CRM → Client Radar** | Finds new leads for you (section 3). |

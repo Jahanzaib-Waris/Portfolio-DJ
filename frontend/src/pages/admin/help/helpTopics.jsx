@@ -486,7 +486,7 @@ export const helpTopics = [
         heading: 'Projects, skills and profile',
         body: (
           <Ul>
-            <li><Go to="/admin/projects">Projects</Go>: add case studies with a thumbnail, tech stack and links. Lower <B>display order</B> shows first; <B>Featured</B> projects appear on the home page.</li>
+            <li><Go to="/admin/projects">Projects</Go>: add case studies with a thumbnail, tech stack and links. Lower <B>display order</B> shows first; <B>Featured</B> projects appear on the home page, and its Featured Work section stays hidden until you have at least one project.</li>
             <li><Go to="/admin/skills">Skills</Go>: the cards in the home page tech stack, in display order.</li>
             <li><Go to="/admin/profile">Profile</Go>: your name, tagline, bio, photo, resume and links.</li>
           </Ul>

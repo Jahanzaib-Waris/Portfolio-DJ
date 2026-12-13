@@ -190,10 +190,10 @@ Client Radar, scoring, pitches, follow-up cadence, quote-to-lead flow, Apollo, t
 
 | Path | Page |
 |---|---|
-| `/` | `Home` — hero, tech stack, featured work (`is_featured`, falling back to the first two by `display_order`), CTA |
+| `/` | `Home` — hero, tech stack, featured work (up to 4 `is_featured`, else the first 4; 2 on phones; the section is hidden while there are no projects), CTA |
 | `/solutions` | `Solutions` — FlutterFlow fix/guide library: category-filtered post cards backed by `getBlogPosts`, with built-in fallback posts |
 | `/blogs`, `/blogs/:slug` | `Blogs` (category filter, Load more) / `BlogDetail` (sticky TOC with scroll-spy, reading-progress bar) |
-| `/projects` | `Projects` — cards + deep-dive modal (no longer linked from the navbar; the prototypes replace it; still linked from Home and the footer) |
+| `/projects` | `Projects` — cards + deep-dive modal (no longer linked from the navbar; the prototypes replace it; still linked from the footer, and from Home once a project exists). No sample or fallback projects and no testimonials: only real work and real quotes may be shown |
 | `/prototypes`, `/prototypes/:slug` | `Prototypes`, `PrototypeDetail` — Feature Lab: interactive demos (swipe cards, AI chat, voice chat, map with custom pins, survey matching) driven by `src/prototypes/registry.js`; see `docs/PROTOTYPES.md`. Demos render inside phone / tablet / browser frames (`prototypes/device/`) with a pastel "kawaii" app theme (`prototypes/kawaii.jsx`) |
 | `/privacy` | `Privacy` — what is recorded, retention, and a per-browser tracking opt-out |
 | `*` | `NotFound` |
@@ -222,6 +222,10 @@ Tailwind v4, configured in CSS via `@theme` in `index.css` — there is no `tail
 Runtime theming: `utils/applyTheme.js` resolves the `site_theme` row into CSS custom properties (`--color-void`, `--color-panel`, `--color-panel-edge`, `--color-neon-blue`, `--color-neon-indigo`, `--color-accent`, `--theme-radius`, `--theme-shadow`, button/card vars, `--font-display`, `--font-mono-ui`) on `document.documentElement` — no rebuild or redeploy. `App.jsx` applies it once at boot; `ThemeEditor` previews using the same resolvers. One theme, not a gallery. The site is dark-only.
 
 Key component classes: `.system-panel`, `.system-button` / `-primary`, `.system-heading`, `.eyebrow`, `.fb-kicker`, `.fb-grad-text`, `.fb-card`, `.fb-window`, `.fb-cta`, `.fb-stat`, `.fb-chip`, `.skeleton`, `.markdown-body`.
+
+### Motion
+
+CSS only, no animation library (`index.css`): hero entrance, process flow line, scroll reveal (`animation-timeline: view()`, static where unsupported) and Feature Lab icon hints (`fb-hint-<slug>`, so a new prototype needs its own). The reveal animates `translate`, so do not put a Tailwind `hover:-translate-*` class on a `.fb-card` inside `.fb-section` (the animation wins; `.fb-card:hover` already lifts with `transform`). A global `prefers-reduced-motion` rule turns motion off.
 
 ### Mobile standards (320–430px)
 
