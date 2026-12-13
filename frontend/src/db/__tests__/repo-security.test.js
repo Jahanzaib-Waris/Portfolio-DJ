@@ -37,7 +37,7 @@ describe('browser code', () => {
   })
   it('reads only public VITE_ settings', () => {
     const vars = new Set(browser.flatMap((f) => [...text(f).matchAll(/import\.meta\.env\.(\w+)/g)].map((m) => m[1])))
-    const allowed = new Set(['VITE_SUPABASE_URL', 'VITE_SUPABASE_ANON_KEY', 'VITE_TURNSTILE_SITE_KEY', 'DEV', 'PROD', 'MODE', 'BASE_URL'])
+    const allowed = new Set(['VITE_SUPABASE_URL', 'VITE_SUPABASE_ANON_KEY', 'VITE_TURNSTILE_SITE_KEY', 'VITE_GA_MEASUREMENT_ID', 'DEV', 'PROD', 'MODE', 'BASE_URL'])
     expect([...vars].filter((v) => !allowed.has(v))).toEqual([])
   })
   it('stores no keys or tokens in browser storage', () => {

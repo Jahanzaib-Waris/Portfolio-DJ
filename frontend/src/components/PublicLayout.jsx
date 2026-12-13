@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 
+import ConsentBanner from './ConsentBanner'
+import { gaPageView } from '../utils/analytics'
 import { getBranding, getProfile, linkVisitorByToken, trackPageView } from '../api/client'
 import { captureTrackedRef } from '../utils/visitor'
 import Footer from './Footer'
@@ -70,6 +72,7 @@ export default function PublicLayout() {
   // admin panel navigation never inflates these stats.
   useEffect(() => {
     trackPageView(location.pathname, document.referrer)
+    gaPageView(location.pathname)
   }, [location.pathname])
 
   const openQuoteModal = useCallback(() => {
@@ -91,6 +94,8 @@ export default function PublicLayout() {
       </main>
 
       <Footer profile={profile} />
+
+      <ConsentBanner />
 
       <RequestQuoteModal open={quoteModalOpen} onClose={() => setQuoteModalOpen(false)} prefill={quotePrefill} />
     </div>

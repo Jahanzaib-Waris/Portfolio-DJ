@@ -157,7 +157,7 @@ CRM stage values: `lead`, `contacted`, `proposal`, `negotiation`, `closed_won`, 
 |---|---|---|
 | `/admin` | `Dashboard` | Clickable KPI cards, pipeline value, quick launchpad, action-required feeds |
 | `/admin/blog`, `/new`, `/:slug/edit` | Blog CMS | FlowBase Visual Block Builder V2 + rich text; scheduling via `published_date` |
-| `/admin/analytics` | `Analytics` | Calls `get_analytics_summary` |
+| `/admin/analytics` | `Analytics` | Calls `get_analytics_summary` (the built-in analytics only; Google Analytics reports live in Google) |
 | `/admin/projects`, `/new`, `/:id/edit` | Projects | |
 | `/admin/skills`, `/admin/profile` | Skills / Profile | |
 | `/admin/quotes` | `QuoteInbox` | Read/delete; **Convert to Deal** inserts a `crm_leads` row linked by `quote_request_id` |

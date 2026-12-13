@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { Link, useOutletContext } from 'react-router-dom'
 import useDocumentMeta from '../hooks/useDocumentMeta'
+import { gaConfigured, getGaConsent, setGaConsent } from '../utils/analytics'
 import { isDoNotTrack, isOptedOut, setTrackingOptOut } from '../utils/visitor'
 
-const UPDATED = '12 December 2026'
+const UPDATED = '13 December 2026'
 
 export default function Privacy() {
   useDocumentMeta({
@@ -15,6 +16,12 @@ export default function Privacy() {
   const { profile } = useOutletContext() || {}
   const [optedOut, setOptedOut] = useState(isOptedOut)
   const dnt = isDoNotTrack()
+  const [gaConsent, setGaState] = useState(getGaConsent)
+  const gaOn = gaConsent === 'granted'
+  const toggleGa = () => {
+    setGaConsent(!gaOn)
+    setGaState(!gaOn ? 'granted' : 'denied')
+  }
   const trackingOff = optedOut || dnt
 
   const toggle = () => {
@@ -43,7 +50,7 @@ export default function Privacy() {
             <li>
               <strong className="text-white">Page views.</strong> Which page you opened, when, and the website you came from.
               Each browser gets a random ID, stored in your browser&rsquo;s local storage, so repeat visits can be counted. The
-              ID is not your name or email, and the site uses no advertising or tracking tools (the quote form&rsquo;s spam check is explained below).
+              ID is not your name or email, and the site uses no advertising tools (the quote form&rsquo;s spam check and the optional analytics below are explained separately).
             </li>
             <li>
               <strong className="text-white">The quote form.</strong> If you send a project enquiry, I keep what you type
@@ -56,6 +63,16 @@ export default function Privacy() {
               browser details to make that decision, under its own privacy policy. I receive only a pass or fail, and I send
               Cloudflare nothing about you.
             </li>
+            {gaConfigured() && (
+              <li>
+                <strong className="text-white">Google Analytics (only if you allow it).</strong> If you press &ldquo;Allow&rdquo; on the
+                banner, the site loads Google Analytics 4. It sets cookies (names starting with _ga) and sends Google the pages you open, the
+                website you came from, your approximate location, and your device and browser type, so I can see which pages are useful.
+                Google receives your IP address for this, under its own privacy policy, and can process it outside your country. Advertising
+                features are switched off. Nothing is sent to Google if you decline, if your browser sends Do Not Track, or if you turn
+                tracking off below. Google keeps this data for 2 months.
+              </li>
+            )}
             <li>
               <strong className="text-white">Links in my emails.</strong> A link in an email I send you can contain a private
               code. If you open it, your browser ID is linked to your contact record, so I can see whether and what you looked at
@@ -78,7 +95,7 @@ export default function Privacy() {
           <h2 className="mb-2 text-xl font-bold text-white">Why</h2>
           <p>
             To reply to enquiries, to follow up on conversations I have started, and to understand which parts of the site are
-            useful. I do not sell data or share it for advertising.
+            useful. I do not sell data or share it for advertising.{gaConfigured() ? ' If you allow Google Analytics, Google processes the visit data it collects.' : ''}
           </p>
         </section>
 
@@ -87,7 +104,7 @@ export default function Privacy() {
           <p>
             Your enquiry is stored with Supabase (database) and a short notification of it is sent to a private Discord channel
             that only I can read. If tracking is on in your browser, the notification also lists the pages you viewed here before
-            contacting me. Hosting is on Firebase (Google). Nothing else receives your details.
+            contacting me. Hosting is on Firebase (Google). Nothing else receives your details, except Google if you allow Google Analytics (see above).
           </p>
         </section>
 
@@ -125,6 +142,27 @@ export default function Privacy() {
               </button>
             )}
           </div>
+          {gaConfigured() && !dnt && (
+            <div className="mt-4 flex flex-col gap-3 rounded-xl border border-panel-edge bg-panel/60 p-4 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-sm" role="status">
+                {optedOut
+                  ? 'Google Analytics is off because tracking is off for this browser.'
+                  : gaOn
+                    ? 'Google Analytics is allowed in this browser.'
+                    : 'Google Analytics is off in this browser.'}
+              </p>
+              {!optedOut && (
+                <button
+                  type="button"
+                  onClick={toggleGa}
+                  aria-pressed={gaOn}
+                  className="rounded-lg border border-panel-edge px-4 py-2 text-sm font-semibold text-white transition-colors hover:border-neon-blue/60"
+                >
+                  {gaOn ? 'Turn Google Analytics off' : 'Allow Google Analytics'}
+                </button>
+              )}
+            </div>
+          )}
           {trackingOff && <p className="mt-2 text-sm text-[#A1A7CA]">You can still contact me through the quote form; it will simply not include a browser ID.</p>}
           <p className="mt-4">
             To see, correct or delete what I hold about you, contact me

@@ -74,7 +74,7 @@ Claude's own memory does not travel between machines; this file and `docs/` are 
 ## Rules that apply to most changes
 
 - **Security.** The repo is public. A signed-in user is not automatically admin, and public inserts use column-level grants: read `docs/SECURITY.md` before touching access.
-- **Privacy notice.** `pages/Privacy.jsx` must stay accurate whenever tracking, retention or data sharing changes. Visitor linking uses a random browser ID linked to a contact only through the quote form or a tracked link (`?ref=<token>`); never add fingerprinting, IP lookups or other covert identification.
+- **Privacy notice.** `pages/Privacy.jsx` must stay accurate whenever tracking, retention or data sharing changes. Visitor linking uses a random browser ID linked to a contact only through the quote form or a tracked link (`?ref=<token>`); never add fingerprinting, IP lookups or other covert identification. Google Analytics is the one third-party tracker allowed, and only after the visitor consents (`utils/analytics.js`); do not load it, or any other tracker, before consent.
 - **Help & Guide.** When a feature's behaviour or a button label changes, update the matching topic in `frontend/src/pages/admin/help/helpTopics.jsx` and `docs/ADMIN-GUIDE.md`. Write button names exactly as they appear in the UI.
 - **Admin UI is calm and data-first:** flat panels, no hover lift, no decorative emoji, text no smaller than 12px, tables for lists, row actions in `RowActionsMenu`, toasts instead of `alert()` (details in `docs/ARCHITECTURE.md` §6).
 - **Mobile:** every page and modal renders without horizontal scroll down to 320px (`px-4 sm:px-6`, stacked form grids, `max-h-[92vh]` modals; details in `docs/ARCHITECTURE.md` §8).
